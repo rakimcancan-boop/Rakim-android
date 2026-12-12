@@ -12,7 +12,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
-import com.vivid.e61launcher.R
 import org.json.JSONArray
 import org.json.JSONObject
 
