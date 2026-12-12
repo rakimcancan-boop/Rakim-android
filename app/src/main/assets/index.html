@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>VIVID Car Launcher — BMW E61 530d LCI</title>
+<title>Rakim Android — BMW E61 530d LCI</title>
 <style>
   :root {
     --bg-dark: #060911;
@@ -111,9 +111,11 @@
     line-height: 1;
   }
 
-  .dock-btn:active {
-    transform: scale(0.93);
-    background: rgba(59, 130, 246, 0.28);
+  .dock-btn:active,
+  .dock-btn.key-focus {
+    transform: scale(0.95);
+    background: rgba(59, 130, 246, 0.34);
+    border-color: #93c5fd;
   }
 
   .nav-card, .cockpit-card, .media-card {
@@ -526,7 +528,7 @@
 <div class="launcher-shell">
   <aside class="card dock">
     <div class="clock-box">
-      <div class="clock-time" id="clockTime">21:46</div>
+      <div class="clock-time" id="clockTime">21:50</div>
       <div class="clock-date" id="clockDate">12 Ara</div>
     </div>
 
@@ -549,7 +551,7 @@
       </button>
     </div>
 
-    <div style="font-size:10px; color:var(--text-muted); text-align:center;">E61<br/>530d</div>
+    <div style="font-size:8px; font-weight:700; letter-spacing:0.4px; color:var(--text-muted); text-align:center; line-height:1.25;">RAKIM<br/>ANDROID</div>
   </aside>
 
   <section class="card nav-card">
@@ -588,7 +590,7 @@
 
       <div class="center-clock-box">
         <div class="center-clock-label">SAAT</div>
-        <div class="center-clock-val" id="centerClockVal">21:46</div>
+        <div class="center-clock-val" id="centerClockVal">21:50</div>
       </div>
 
       <div class="gauge-box">
@@ -673,10 +675,14 @@
 <script>
   const state = {
     playing: false,
+    muted: false,
     trackIndex: 0,
     angleY: 0,
     autoSpin: true
   };
+
+  const sources = ["BLUETOOTH", "SPOTIFY", "YOUTUBE", "USB", "RADYO"];
+  let sourceIndex = 0;
 
   const tracks = [
     { title: "Midnight Highway", artist: "2000s Pop & R&B Mix", art: "🎶" },
@@ -734,12 +740,44 @@
     apply3dTransform();
   }
 
+  function toggleAutoSpin() {
+    state.autoSpin = !state.autoSpin;
+    apply3dTransform();
+  }
+
   function renderTrack() {
     const item = tracks[state.trackIndex];
     document.getElementById("trackTitle").textContent = item.title;
     document.getElementById("trackArtist").textContent = item.artist;
     document.getElementById("albumArt").textContent = item.art;
     document.getElementById("btnPlay").textContent = state.playing ? "⏸" : "▶";
+  }
+
+  function nextTrack() {
+    state.trackIndex = (state.trackIndex + 1) % tracks.length;
+    renderTrack();
+  }
+
+  function prevTrack() {
+    state.trackIndex = (state.trackIndex - 1 + tracks.length) % tracks.length;
+    renderTrack();
+  }
+
+  function togglePlay() {
+    state.playing = !state.playing;
+    renderTrack();
+  }
+
+  function cycleSource() {
+    sourceIndex = (sourceIndex + 1) % sources.length;
+    const src = sources[sourceIndex];
+    document.querySelectorAll(".source-tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.src === src);
+    });
+    document.getElementById("mediaSourceLabel").textContent = src;
+    if (src === "YOUTUBE") {
+      launchAndroid("com.google.android.youtube");
+    }
   }
 
   function launchAndroid(pkg) {
@@ -756,25 +794,139 @@
     }
   }
 
-  document.getElementById("btnTurnLeft").addEventListener("click", () => stepAngle(-25));
-  document.getElementById("btnTurnRight").addEventListener("click", () => stepAngle(25));
-  document.getElementById("btnAutoSpin").addEventListener("click", () => {
-    state.autoSpin = !state.autoSpin;
-    apply3dTransform();
+  const drawer = document.getElementById("drawerOverlay");
+
+  function handleControlAction(action) {
+    switch (action) {
+      case "LEFT":
+      case "STEER_LEFT":
+        stepAngle(-25);
+        break;
+      case "RIGHT":
+      case "STEER_RIGHT":
+        stepAngle(25);
+        break;
+      case "UP":
+        prevTrack();
+        break;
+      case "DOWN":
+        nextTrack();
+        break;
+      case "ENTER":
+      case "SELECT":
+      case "TOGGLE_3D":
+        if (drawer.classList.contains("open")) {
+          launchMapsGo();
+        } else {
+          toggleAutoSpin();
+        }
+        break;
+      case "BACK":
+      case "ESCAPE":
+        if (drawer.classList.contains("open")) {
+          drawer.classList.remove("open");
+        }
+        break;
+      case "NEXT":
+      case "MEDIA_NEXT":
+        nextTrack();
+        break;
+      case "PREV":
+      case "PREVIOUS":
+      case "MEDIA_PREV":
+      case "MEDIA_PREVIOUS":
+        prevTrack();
+        break;
+      case "PLAY_PAUSE":
+      case "PLAY":
+      case "PAUSE":
+      case "MEDIA_PLAY_PAUSE":
+        togglePlay();
+        break;
+      case "MODE":
+      case "SOURCE":
+        cycleSource();
+        break;
+      case "NAV":
+      case "MAPS":
+        launchMapsGo();
+        break;
+      case "APPS":
+        drawer.classList.toggle("open");
+        break;
+      case "MUTE":
+        state.muted = !state.muted;
+        vidEl.muted = true;
+        break;
+    }
+  }
+
+  window.onCarKeyEvent = function(codeOrName) {
+    if (codeOrName === undefined || codeOrName === null) return;
+    const raw = String(codeOrName).trim().toUpperCase();
+    const numericMap = {
+      "19": "UP",
+      "20": "DOWN",
+      "21": "LEFT",
+      "22": "RIGHT",
+      "23": "ENTER",
+      "66": "ENTER",
+      "4": "BACK",
+      "85": "PLAY_PAUSE",
+      "87": "NEXT",
+      "88": "PREV",
+      "126": "PLAY",
+      "127": "PAUSE",
+      "91": "MUTE"
+    };
+    const mapped = numericMap[raw] || raw.replace(/^KEYCODE_/, "");
+    handleControlAction(mapped);
+  };
+
+  window.handleSteeringKey = window.onCarKeyEvent;
+
+  window.addEventListener("keydown", (e) => {
+    const keyMap = {
+      ArrowLeft: "LEFT",
+      ArrowRight: "RIGHT",
+      ArrowUp: "UP",
+      ArrowDown: "DOWN",
+      Enter: "ENTER",
+      Escape: "ESCAPE",
+      Backspace: "BACK",
+      MediaTrackNext: "NEXT",
+      MediaTrackPrevious: "PREV",
+      MediaPlayPause: "PLAY_PAUSE",
+      MediaStop: "PLAY_PAUSE"
+    };
+    const action = keyMap[e.key] || keyMap[e.code];
+    if (action) {
+      e.preventDefault();
+      handleControlAction(action);
+    }
   });
 
-  document.getElementById("btnPlay").addEventListener("click", () => { state.playing = !state.playing; renderTrack(); });
-  document.getElementById("btnPrev").addEventListener("click", () => {
-    state.trackIndex = (state.trackIndex - 1 + tracks.length) % tracks.length;
-    renderTrack();
-  });
-  document.getElementById("btnNext").addEventListener("click", () => {
-    state.trackIndex = (state.trackIndex + 1) % tracks.length;
-    renderTrack();
-  });
+  if ("mediaSession" in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler("previoustrack", () => prevTrack());
+      navigator.mediaSession.setActionHandler("nexttrack", () => nextTrack());
+      navigator.mediaSession.setActionHandler("play", () => { state.playing = true; renderTrack(); });
+      navigator.mediaSession.setActionHandler("pause", () => { state.playing = false; renderTrack(); });
+    } catch (_) {}
+  }
+
+  document.getElementById("btnTurnLeft").addEventListener("click", () => stepAngle(-25));
+  document.getElementById("btnTurnRight").addEventListener("click", () => stepAngle(25));
+  document.getElementById("btnAutoSpin").addEventListener("click", toggleAutoSpin);
+
+  document.getElementById("btnPlay").addEventListener("click", togglePlay);
+  document.getElementById("btnPrev").addEventListener("click", prevTrack);
+  document.getElementById("btnNext").addEventListener("click", nextTrack);
 
   document.querySelectorAll(".source-tab").forEach(tab => {
     tab.addEventListener("click", () => {
+      const idx = sources.indexOf(tab.dataset.src);
+      if (idx >= 0) sourceIndex = idx;
       document.querySelectorAll(".source-tab").forEach(t => t.classList.remove("active"));
       tab.classList.add("active");
       document.getElementById("mediaSourceLabel").textContent = tab.dataset.src;
@@ -784,7 +936,6 @@
     });
   });
 
-  const drawer = document.getElementById("drawerOverlay");
   document.getElementById("btnDockApps").addEventListener("click", () => drawer.classList.add("open"));
   document.getElementById("btnCloseDrawer").addEventListener("click", () => drawer.classList.remove("open"));
   document.querySelectorAll(".app-tile").forEach(tile => {
