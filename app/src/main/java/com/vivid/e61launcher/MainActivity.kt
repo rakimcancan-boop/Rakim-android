@@ -2,7 +2,10 @@ package com.vivid.e61launcher
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.KeyEvent
@@ -19,6 +22,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var originalMenuActive = false
+    private var audioFocusRequest: AudioFocusRequest? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,6 +105,31 @@ class MainActivity : AppCompatActivity() {
             true
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun openYouTubeApp(): Boolean {
+        return launchAppByPackage("com.google.android.youtube")
+    }
+
+    private fun requestMusicFocus(audioManager: AudioManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attrs)
+                .build()
+            audioFocusRequest = req
+            audioManager.requestAudioFocus(req)
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.requestAudioFocus(
+                null,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN
+            )
         }
     }
 
@@ -190,13 +219,12 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 when (source.trim().uppercase()) {
+                    "YOUTUBE" -> {
+                        requestMusicFocus(audioManager)
+                        openYouTubeApp()
+                    }
                     "BLUETOOTH", "USB", "RADYO" -> {
-                        @Suppress("DEPRECATION")
-                        audioManager.requestAudioFocus(
-                            null,
-                            AudioManager.STREAM_MUSIC,
-                            AudioManager.AUDIOFOCUS_GAIN
-                        )
+                        requestMusicFocus(audioManager)
                     }
                 }
             }
@@ -230,11 +258,14 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openReverseCamera() {
             runOnUiThread {
-                val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                if (intent.resolveActivity(packageManager) != null) {
-                    startActivity(intent)
+                try {
+                    val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    }
+                } catch (_: Exception) {
                 }
             }
         }
