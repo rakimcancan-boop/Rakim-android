@@ -639,7 +639,7 @@
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    padding: 14px;
+    padding: 12px;
   }
 
   .reverse-overlay.open {
@@ -677,10 +677,10 @@
   .reverse-stage {
     position: relative;
     flex: 1;
-    margin: 10px 0;
+    margin: 8px 0;
     border-radius: 18px;
     overflow: hidden;
-    background: #050912;
+    background: #04070d;
     border: 1px solid rgba(110, 231, 183, 0.35);
     display: flex;
     align-items: center;
@@ -688,6 +688,9 @@
   }
 
   .reverse-video {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -708,7 +711,7 @@
     z-index: 3;
     width: 100%;
     height: 100%;
-    padding: 14px;
+    padding: 10px 14px;
     display: grid;
     grid-template-rows: auto 1fr auto;
     justify-items: center;
@@ -718,38 +721,38 @@
   .pdc-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    width: min(580px, 96%);
+    gap: 8px;
+    width: min(620px, 98%);
   }
 
   .pdc-cell {
     position: relative;
     overflow: hidden;
-    border-radius: 14px;
-    padding: 9px 10px 12px;
+    border-radius: 12px;
+    padding: 7px 9px 9px;
     text-align: center;
-    background: rgba(15, 23, 42, 0.82);
-    border: 2px solid rgba(16, 185, 129, 0.6);
+    background: rgba(10, 16, 28, 0.76);
+    border: 2px solid rgba(16, 185, 129, 0.65);
     color: #a7f3d0;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
-    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
   }
 
   .pdc-cell-text {
     position: relative;
     z-index: 2;
     display: block;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
-  .pdc-cell-pct {
+  .pdc-cell-sub {
     position: relative;
     z-index: 2;
     display: block;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 700;
-    opacity: 0.9;
+    opacity: 0.92;
     margin-top: 2px;
   }
 
@@ -758,7 +761,7 @@
     z-index: 2;
     width: 100%;
     height: 6px;
-    margin-top: 6px;
+    margin-top: 5px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.14);
     overflow: hidden;
@@ -766,41 +769,51 @@
 
   .pdc-meter-fill {
     height: 100%;
-    width: 50%;
+    width: 40%;
     border-radius: 999px;
     background: #10b981;
-    transition: width 0.2s ease, background-color 0.2s ease;
+    transition: width 0.18s ease, background-color 0.18s ease;
   }
 
-  .pdc-cell.warn {
-    border-color: rgba(245, 158, 11, 0.9);
-    background: rgba(120, 53, 15, 0.62);
-    color: #fde68a;
+  .pdc-cell.zone-mid {
+    border-color: rgba(250, 204, 21, 0.9);
+    background: rgba(113, 63, 18, 0.62);
+    color: #fef08a;
   }
 
-  .pdc-cell.warn .pdc-meter-fill {
-    background: #f59e0b;
+  .pdc-cell.zone-mid .pdc-meter-fill {
+    background: #eab308;
   }
 
-  .pdc-cell.danger {
-    border-color: rgba(239, 68, 68, 0.98);
-    background: rgba(127, 29, 29, 0.78);
+  .pdc-cell.zone-near {
+    border-color: rgba(249, 115, 22, 0.95);
+    background: rgba(124, 45, 18, 0.72);
+    color: #fed7aa;
+  }
+
+  .pdc-cell.zone-near .pdc-meter-fill {
+    background: #f97316;
+  }
+
+  .pdc-cell.zone-stop {
+    border-color: rgba(239, 68, 68, 1);
+    background: rgba(127, 29, 29, 0.84);
     color: #fecaca;
   }
 
-  .pdc-cell.danger .pdc-meter-fill {
+  .pdc-cell.zone-stop .pdc-meter-fill {
     background: #ef4444;
   }
 
   .pdc-center-car {
-    padding: 10px 20px;
-    border-radius: 16px;
-    background: rgba(6, 78, 59, 0.45);
-    border: 1px solid rgba(110, 231, 183, 0.55);
-    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 14px;
+    background: rgba(10, 16, 28, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.6px;
-    color: #ecfdf5;
+    letter-spacing: 0.4px;
+    color: #f8fafc;
     text-align: center;
   }
 
@@ -1025,8 +1038,8 @@
   <div class="reverse-stage">
     <video class="reverse-video" id="reverseCamVideo" autoplay playsinline muted></video>
     <svg class="reverse-guidelines-svg" id="reverseGuidelinesSvg" viewBox="0 0 800 450" preserveAspectRatio="none">
-      <path id="frontZoneFill" d="" fill="rgba(16, 185, 129, 0.14)" stroke="none" />
-      <path id="rearZoneFill" d="" fill="rgba(16, 185, 129, 0.18)" stroke="none" />
+      <path id="frontZoneFill" d="" fill="rgba(16, 185, 129, 0.16)" stroke="none" />
+      <path id="rearZoneFill" d="" fill="rgba(16, 185, 129, 0.20)" stroke="none" />
       <path id="guideLeftPath" d="" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" />
       <path id="guideRightPath" d="" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" />
       <path id="guideMidArcNear" d="" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round" />
@@ -1036,37 +1049,37 @@
       <div class="pdc-row">
         <div class="pdc-cell" id="pdcFL">
           <span class="pdc-cell-text">ÖN SOL • <span id="pdcFLVal">120 cm</span></span>
-          <span class="pdc-cell-pct" id="pdcFLPct">Yakınlık %52</span>
+          <span class="pdc-cell-sub" id="pdcFLSub">Uzak • %40</span>
           <div class="pdc-meter-track"><div class="pdc-meter-fill" id="pdcFLBar"></div></div>
         </div>
         <div class="pdc-cell" id="pdcFC">
           <span class="pdc-cell-text">ÖN ORTA • <span id="pdcFCVal">140 cm</span></span>
-          <span class="pdc-cell-pct" id="pdcFCPct">Yakınlık %44</span>
+          <span class="pdc-cell-sub" id="pdcFCSub">Uzak • %30</span>
           <div class="pdc-meter-track"><div class="pdc-meter-fill" id="pdcFCBar"></div></div>
         </div>
         <div class="pdc-cell" id="pdcFR">
           <span class="pdc-cell-text">ÖN SAĞ • <span id="pdcFRVal">125 cm</span></span>
-          <span class="pdc-cell-pct" id="pdcFRPct">Yakınlık %50</span>
+          <span class="pdc-cell-sub" id="pdcFRSub">Uzak • %38</span>
           <div class="pdc-meter-track"><div class="pdc-meter-fill" id="pdcFRBar"></div></div>
         </div>
       </div>
 
-      <div class="pdc-center-car" id="pdcStatusBanner">GERİ GÖRÜŞ & SENSÖR AKTİF</div>
+      <div class="pdc-center-car" id="pdcStatusBanner">GERİ GÖRÜŞ & PDC AKTİF</div>
 
       <div class="pdc-row">
         <div class="pdc-cell" id="pdcRL">
           <span class="pdc-cell-text">ARKA SOL • <span id="pdcRLVal">95 cm</span></span>
-          <span class="pdc-cell-pct" id="pdcRLPct">Yakınlık %62</span>
+          <span class="pdc-cell-sub" id="pdcRLSub">Orta • %53</span>
           <div class="pdc-meter-track"><div class="pdc-meter-fill" id="pdcRLBar"></div></div>
         </div>
         <div class="pdc-cell" id="pdcRC">
           <span class="pdc-cell-text">ARKA ORTA • <span id="pdcRCVal">68 cm</span></span>
-          <span class="pdc-cell-pct" id="pdcRCPct">Yakınlık %73</span>
+          <span class="pdc-cell-sub" id="pdcRCSub">Yakın • %66</span>
           <div class="pdc-meter-track"><div class="pdc-meter-fill" id="pdcRCBar"></div></div>
         </div>
         <div class="pdc-cell" id="pdcRR">
           <span class="pdc-cell-text">ARKA SAĞ • <span id="pdcRRVal">110 cm</span></span>
-          <span class="pdc-cell-pct" id="pdcRRPct">Yakınlık %56</span>
+          <span class="pdc-cell-sub" id="pdcRRSub">Orta • %45</span>
           <div class="pdc-meter-track"><div class="pdc-meter-fill" id="pdcRRBar"></div></div>
         </div>
       </div>
@@ -1074,7 +1087,7 @@
   </div>
 
   <div class="reverse-bottom">
-    <span style="font-size:11px; color:var(--text-muted);" id="camSourceNote">Kamera / Sensör verisi araç köprüsünden okunur.</span>
+    <span style="font-size:11px; color:var(--text-muted);" id="camSourceNote">Android kamera ve PDC mesafe kademeleri aktif.</span>
     <div class="steer-test-group">
       <button class="short-btn" id="btnSteerLeftTest" type="button">↺ Sol (-15°)</button>
       <button class="short-btn" id="btnSteerCenterTest" type="button">0° Düz</button>
@@ -1167,10 +1180,41 @@
   const reverseCamVideo = document.getElementById("reverseCamVideo");
   const usbTrackListEl = document.getElementById("usbTrackList");
 
-  function calcProximityPct(cmVal) {
+  function getDistanceZone(cmVal) {
     const maxRange = 200;
     const clamped = Math.max(0, Math.min(maxRange, cmVal));
-    return Math.round(((maxRange - clamped) / maxRange) * 100);
+    const pct = Math.round(((maxRange - clamped) / maxRange) * 100);
+
+    if (clamped <= 30) {
+      return {
+        pct,
+        label: "DUR",
+        cls: "zone-stop",
+        fillColor: "rgba(239, 68, 68, 0.42)"
+      };
+    }
+    if (clamped <= 60) {
+      return {
+        pct,
+        label: "Çok Yakın",
+        cls: "zone-near",
+        fillColor: "rgba(249, 115, 22, 0.34)"
+      };
+    }
+    if (clamped <= 110) {
+      return {
+        pct,
+        label: "Orta",
+        cls: "zone-mid",
+        fillColor: "rgba(250, 204, 21, 0.25)"
+      };
+    }
+    return {
+      pct,
+      label: "Uzak",
+      cls: "",
+      fillColor: "rgba(16, 185, 129, 0.18)"
+    };
   }
 
   function renderReversingGuidelines() {
@@ -1228,24 +1272,25 @@
     const frontMin = Math.min(Number(p.fl ?? 120), Number(p.fc ?? 140), Number(p.fr ?? 125));
     const rearMin = Math.min(Number(p.rl ?? 95), Number(p.rc ?? 68), Number(p.rr ?? 110));
 
-    const frontPct = calcProximityPct(frontMin) / 100;
-    const rearPct = calcProximityPct(rearMin) / 100;
+    const frontZone = getDistanceZone(frontMin);
+    const rearZone = getDistanceZone(rearMin);
 
-    const frontY = 140 - frontPct * 80;
-    const frontFillPath = `M 210 140 L 590 140 L 590 ${frontY} L 210 ${frontY} Z`;
-    const frontColor = frontMin <= 35 ? "rgba(239, 68, 68, 0.34)" : (frontMin <= 75 ? "rgba(245, 158, 11, 0.26)" : "rgba(16, 185, 129, 0.18)");
+    const frontRatio = frontZone.pct / 100;
+    const rearRatio = rearZone.pct / 100;
+
+    const frontY = 135 - frontRatio * 80;
+    const frontFillPath = `M 210 135 L 590 135 L 590 ${frontY} L 210 ${frontY} Z`;
     const frontEl = document.getElementById("frontZoneFill");
     frontEl.setAttribute("d", frontFillPath);
-    frontEl.setAttribute("fill", frontColor);
+    frontEl.setAttribute("fill", frontZone.fillColor);
 
-    const rearFillTopY = yStart - rearPct * (yStart - yEnd);
-    const rearFillLeftX = leftStartX + rearPct * (leftEndX - leftStartX);
-    const rearFillRightX = rightStartX + rearPct * (rightEndX - rightStartX);
+    const rearFillTopY = yStart - rearRatio * (yStart - yEnd);
+    const rearFillLeftX = leftStartX + rearRatio * (leftEndX - leftStartX);
+    const rearFillRightX = rightStartX + rearRatio * (rightEndX - rightStartX);
     const rearFillPath = `M ${leftStartX} ${yStart} L ${rightStartX} ${yStart} L ${rearFillRightX} ${rearFillTopY} L ${rearFillLeftX} ${rearFillTopY} Z`;
-    const rearColor = rearMin <= 35 ? "rgba(239, 68, 68, 0.38)" : (rearMin <= 75 ? "rgba(245, 158, 11, 0.28)" : "rgba(16, 185, 129, 0.20)");
     const rearEl = document.getElementById("rearZoneFill");
     rearEl.setAttribute("d", rearFillPath);
-    rearEl.setAttribute("fill", rearColor);
+    rearEl.setAttribute("fill", rearZone.fillColor);
   }
 
   window.onSteeringAngleUpdate = function(angleDeg) {
@@ -1268,11 +1313,11 @@
           .then(stream => {
             reverseCamVideo.srcObject = stream;
             reverseCamVideo.style.display = "block";
-            document.getElementById("camSourceNote").textContent = "Canlı kamera görüntüsü ve yakınlık dolgusu aktif.";
+            document.getElementById("camSourceNote").textContent = "Arka kamera görüntüsü ve PDC kademeleri aktif.";
           })
           .catch(() => {
             reverseCamVideo.style.display = "none";
-            document.getElementById("camSourceNote").textContent = "Kamera akışı bağlanmadı; PDC ve yakınlık dolgusu aktif.";
+            document.getElementById("camSourceNote").textContent = "Kamera akışı bağlanmadı; PDC mesafe kademeleri aktif.";
           });
       }
     } else {
@@ -1293,23 +1338,21 @@
     syncReverseOverlay();
   }
 
-  function applyPdcCell(cellId, valId, pctId, barId, cmVal) {
+  function applyPdcCell(cellId, valId, subId, barId, cmVal) {
     const cell = document.getElementById(cellId);
     const valEl = document.getElementById(valId);
-    const pctEl = document.getElementById(pctId);
+    const subEl = document.getElementById(subId);
     const barEl = document.getElementById(barId);
     const safe = Number.isFinite(Number(cmVal)) ? Math.max(0, Math.min(250, Math.round(Number(cmVal)))) : 120;
-    const proxPct = calcProximityPct(safe);
+    const zone = getDistanceZone(safe);
 
     valEl.textContent = `${safe} cm`;
-    pctEl.textContent = `Yakınlık %${proxPct}`;
-    barEl.style.width = `${proxPct}%`;
+    subEl.textContent = `${zone.label} • %${zone.pct}`;
+    barEl.style.width = `${zone.pct}%`;
 
-    cell.classList.remove("warn", "danger");
-    if (safe <= 35) {
-      cell.classList.add("danger");
-    } else if (safe <= 75) {
-      cell.classList.add("warn");
+    cell.classList.remove("zone-mid", "zone-near", "zone-stop");
+    if (zone.cls) {
+      cell.classList.add(zone.cls);
     }
     return safe;
   }
@@ -1317,22 +1360,24 @@
   function renderPdc() {
     const p = state.car.pdc || {};
     const vals = [
-      applyPdcCell("pdcFL", "pdcFLVal", "pdcFLPct", "pdcFLBar", p.fl),
-      applyPdcCell("pdcFC", "pdcFCVal", "pdcFCPct", "pdcFCBar", p.fc),
-      applyPdcCell("pdcFR", "pdcFRVal", "pdcFRPct", "pdcFRBar", p.fr),
-      applyPdcCell("pdcRL", "pdcRLVal", "pdcRLPct", "pdcRLBar", p.rl),
-      applyPdcCell("pdcRC", "pdcRCVal", "pdcRCPct", "pdcRCBar", p.rc),
-      applyPdcCell("pdcRR", "pdcRRVal", "pdcRRPct", "pdcRRBar", p.rr)
+      applyPdcCell("pdcFL", "pdcFLVal", "pdcFLSub", "pdcFLBar", p.fl),
+      applyPdcCell("pdcFC", "pdcFCVal", "pdcFCSub", "pdcFCBar", p.fc),
+      applyPdcCell("pdcFR", "pdcFRVal", "pdcFRSub", "pdcFRBar", p.fr),
+      applyPdcCell("pdcRL", "pdcRLVal", "pdcRLSub", "pdcRLBar", p.rl),
+      applyPdcCell("pdcRC", "pdcRCVal", "pdcRCSub", "pdcRCBar", p.rc),
+      applyPdcCell("pdcRR", "pdcRRVal", "pdcRRSub", "pdcRRBar", p.rr)
     ];
     const minDist = Math.min(...vals);
-    const maxPct = calcProximityPct(minDist);
+    const zone = getDistanceZone(minDist);
     const banner = document.getElementById("pdcStatusBanner");
-    if (minDist <= 35) {
-      banner.textContent = `DİKKAT • %${maxPct} YAKIN (${minDist} cm)`;
-    } else if (minDist <= 75) {
-      banner.textContent = `YAKLAŞIYOR • %${maxPct} DOLU (${minDist} cm)`;
+    if (minDist <= 30) {
+      banner.textContent = `DUR • KRİTİK MESAFE (${minDist} cm)`;
+    } else if (minDist <= 60) {
+      banner.textContent = `ÇOK YAKIN • %${zone.pct} DOLU (${minDist} cm)`;
+    } else if (minDist <= 110) {
+      banner.textContent = `ORTA MESAFE • %${zone.pct} DOLU (${minDist} cm)`;
     } else {
-      banner.textContent = `SENSÖRLER NORMAL • %${maxPct} (${minDist} cm)`;
+      banner.textContent = `GÜVENLİ • %${zone.pct} (${minDist} cm)`;
     }
   }
 
@@ -1992,8 +2037,8 @@
 
   const pdcSamples = [
     { fl: 120, fc: 140, fr: 125, rl: 95, rc: 68, rr: 110 },
-    { fl: 90, fc: 110, fr: 85, rl: 42, rc: 28, rr: 54 },
-    { fl: 150, fc: 150, fr: 150, rl: 135, rc: 140, rr: 130 }
+    { fl: 52, fc: 26, fr: 48, rl: 38, rc: 22, rr: 46 },
+    { fl: 155, fc: 160, fr: 150, rl: 135, rc: 140, rr: 130 }
   ];
   let pdcSampleIdx = 0;
 
