@@ -50,7 +50,7 @@
     position: relative;
     z-index: 5;
     display: grid;
-    grid-template-columns: 78px 1.05fr 1.25fr 1.05fr;
+    grid-template-columns: 78px 1.02fr 1.34fr 1.02fr;
     gap: 10px;
     padding: 10px;
     width: 100%;
@@ -218,34 +218,34 @@
 
   .gauges-row {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto 1fr auto auto;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .gauge-box {
     background: rgba(7, 11, 20, 0.65);
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 14px;
-    padding: 8px;
+    padding: 7px 5px;
     text-align: center;
   }
 
   .gauge-val {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 800;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
 
-  .gauge-unit { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .gauge-unit { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
 
   .rpm-bar-wrap {
     height: 5px;
     background: rgba(255,255,255,0.08);
     border-radius: 999px;
     overflow: hidden;
-    margin-top: 6px;
+    margin-top: 5px;
   }
 
   .rpm-bar-fill {
@@ -256,9 +256,9 @@
   }
 
   .center-clock-box {
-    min-width: 74px;
-    height: 56px;
-    padding: 0 10px;
+    min-width: 58px;
+    height: 54px;
+    padding: 0 6px;
     border-radius: 13px;
     background: rgba(16, 185, 129, 0.22);
     border: 1px solid rgba(110, 231, 183, 0.42);
@@ -268,8 +268,67 @@
     justify-content: center;
   }
 
-  .center-clock-label { font-size: 9px; color: #d1fae5; letter-spacing: 0.4px; }
-  .center-clock-val { font-size: 17px; font-weight: 800; color: #a7f3d0; font-variant-numeric: tabular-nums; }
+  .center-clock-label { font-size: 8.5px; color: #d1fae5; letter-spacing: 0.4px; }
+  .center-clock-val { font-size: 15px; font-weight: 800; color: #a7f3d0; font-variant-numeric: tabular-nums; }
+
+  .temp-card {
+    min-width: 68px;
+    height: 54px;
+    padding: 0 7px;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .temp-card.engine-card {
+    background: rgba(45, 14, 18, 0.72);
+    border: 1px solid rgba(251, 146, 60, 0.45);
+  }
+
+  .temp-card.engine-card.warm {
+    background: rgba(69, 39, 8, 0.82);
+    border-color: rgba(251, 191, 36, 0.75);
+  }
+
+  .temp-card.engine-card.hot {
+    background: rgba(127, 29, 29, 0.88);
+    border-color: rgba(248, 113, 113, 0.92);
+  }
+
+  .temp-card.outside-card {
+    background: rgba(10, 32, 56, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.48);
+  }
+
+  .temp-card-top {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.25px;
+    line-height: 1;
+  }
+
+  .engine-card .temp-card-top { color: #fdba74; }
+  .outside-card .temp-card-top { color: #7dd3fc; }
+
+  .temp-card-val {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .engine-card .temp-card-val { color: #86efac; }
+  .engine-card.warm .temp-card-val { color: #fde047; }
+  .engine-card.hot .temp-card-val { color: #fca5a5; }
+  .outside-card .temp-card-val { color: #bae6fd; }
 
   .car-visual-stage {
     position: relative;
@@ -579,7 +638,7 @@
 <div class="launcher-shell">
   <aside class="card dock">
     <div class="clock-box">
-      <div class="clock-time" id="clockTime">21:56</div>
+      <div class="clock-time" id="clockTime">22:02</div>
       <div class="clock-date" id="clockDate">12 Ara</div>
     </div>
 
@@ -641,7 +700,7 @@
 
       <div class="center-clock-box">
         <div class="center-clock-label">SAAT</div>
-        <div class="center-clock-val" id="centerClockVal">21:56</div>
+        <div class="center-clock-val" id="centerClockVal">22:02</div>
       </div>
 
       <div class="gauge-box">
@@ -650,6 +709,16 @@
         <div class="rpm-bar-wrap">
           <div class="rpm-bar-fill" id="rpmBar"></div>
         </div>
+      </div>
+
+      <div class="temp-card engine-card" id="tempNumBox" title="Motor Soğutma Suyu Harareti">
+        <div class="temp-card-top"><span>🌡️</span><span>HARARET</span></div>
+        <div class="temp-card-val" id="tempNumVal">90°C</div>
+      </div>
+
+      <div class="temp-card outside-card" id="ambientNumBox" title="Araç Dışı Ortam Sıcaklığı">
+        <div class="temp-card-top"><span id="ambientIcon">❄️</span><span>DIŞ HAVA</span></div>
+        <div class="temp-card-val" id="ambientNumVal">4°C</div>
       </div>
     </div>
 
@@ -745,6 +814,8 @@
       seatbelt: true,
       handbrake: true,
       lightsMode: "OFF",
+      coolantTemp: 90,
+      ambientTemp: 4,
       speedKmh: 0,
       rpm: 820
     }
@@ -804,6 +875,10 @@
     const beltBtn = document.getElementById("beltBadge");
     const brakeBtn = document.getElementById("brakeBadge");
     const lightsBtn = document.getElementById("lightsBadge");
+    const tempBox = document.getElementById("tempNumBox");
+    const tempNumEl = document.getElementById("tempNumVal");
+    const ambientNumEl = document.getElementById("ambientNumVal");
+    const ambientIconEl = document.getElementById("ambientIcon");
     const stage = document.getElementById("carStage");
 
     const openDoors = Object.entries(c.doors || {})
@@ -827,11 +902,25 @@
       mode === "HIGH" ? "warn-high" : (mode === "LOW" || mode === "PARK") ? "warn-light" : "warn-ok"
     }`;
 
+    const tempVal = Math.max(-30, Math.min(160, Number(c.coolantTemp)));
+    const safeTemp = Number.isFinite(tempVal) ? Math.round(tempVal) : 90;
+    c.coolantTemp = safeTemp;
+    tempNumEl.textContent = `${safeTemp}°C`;
+    tempBox.className = `temp-card engine-card ${
+      safeTemp >= 113 ? "hot" : (safeTemp >= 105 ? "warm" : "")
+    }`;
+
+    const ambVal = Math.max(-50, Math.min(70, Number(c.ambientTemp)));
+    const safeAmb = Number.isFinite(ambVal) ? Math.round(ambVal) : 4;
+    c.ambientTemp = safeAmb;
+    ambientNumEl.textContent = `${safeAmb > 0 ? "+" : ""}${safeAmb}°C`;
+    ambientIconEl.textContent = safeAmb <= 4 ? "❄️" : (safeAmb >= 22 ? "☀️" : "🌤️");
+
     stage.classList.remove("lights-park", "lights-low", "lights-high", "door-alert");
     if (mode === "PARK") stage.classList.add("lights-park");
     if (mode === "LOW") stage.classList.add("lights-low");
     if (mode === "HIGH") stage.classList.add("lights-high");
-    if (isDoorOpen || !c.seatbelt) stage.classList.add("door-alert");
+    if (isDoorOpen || !c.seatbelt || safeTemp >= 113) stage.classList.add("door-alert");
 
     const speedVal = Math.max(0, Math.min(300, Number(c.speedKmh) || 0));
     const rpmVal = Math.max(0, Math.min(7000, Number(c.rpm) || 0));
@@ -859,6 +948,16 @@
       if (LIGHT_MODES.includes(m)) state.car.lightsMode = m;
     } else if (typeof data.lightsOn === "boolean") {
       state.car.lightsMode = data.lightsOn ? "LOW" : "OFF";
+    }
+    const rawTemp = data.coolantTemp ?? data.tempC ?? data.engineTemp;
+    if (typeof rawTemp === "number" || (typeof rawTemp === "string" && rawTemp.trim() !== "")) {
+      const parsed = Number(rawTemp);
+      if (Number.isFinite(parsed)) state.car.coolantTemp = parsed;
+    }
+    const rawAmbient = data.ambientTemp ?? data.outsideTemp ?? data.exteriorTemp ?? data.tempOut;
+    if (typeof rawAmbient === "number" || (typeof rawAmbient === "string" && rawAmbient.trim() !== "")) {
+      const parsedAmb = Number(rawAmbient);
+      if (Number.isFinite(parsedAmb)) state.car.ambientTemp = parsedAmb;
     }
     if (typeof data.speedKmh === "number" || typeof data.speed === "number") {
       state.car.speedKmh = Number(data.speedKmh ?? data.speed);
@@ -1088,6 +1187,23 @@
     state.car.lightsMode = LIGHT_MODES[(idx + 1) % LIGHT_MODES.length];
     renderCarStatus();
   });
+
+  function cycleTestTemp() {
+    const steps = [90, 107, 116];
+    const nextIdx = (steps.indexOf(state.car.coolantTemp) + 1) % steps.length;
+    state.car.coolantTemp = steps[nextIdx];
+    renderCarStatus();
+  }
+
+  function cycleTestAmbient() {
+    const steps = [4, -2, 18];
+    const nextIdx = (steps.indexOf(state.car.ambientTemp) + 1) % steps.length;
+    state.car.ambientTemp = steps[nextIdx];
+    renderCarStatus();
+  }
+
+  document.getElementById("tempNumBox").addEventListener("click", cycleTestTemp);
+  document.getElementById("ambientNumBox").addEventListener("click", cycleTestAmbient);
 
   document.getElementById("btnTurnLeft").addEventListener("click", () => stepAngle(-25));
   document.getElementById("btnTurnRight").addEventListener("click", () => stepAngle(25));
