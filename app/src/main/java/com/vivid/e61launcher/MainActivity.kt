@@ -125,9 +125,8 @@ class MainActivity : AppCompatActivity() {
             } else if (item.isFile) {
                 val ext = item.extension.lowercase()
                 if (ext in audioExtensions) {
-                    val title = item.nameWithoutExtension
                     val obj = JSONObject().apply {
-                        put("title", title)
+                        put("title", item.nameWithoutExtension)
                         put("fileName", item.name)
                         put("path", item.absolutePath)
                         put("folder", item.parentFile?.name ?: "USB")
