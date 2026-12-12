@@ -1,1687 +1,780 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Rakim Android — BMW E61 530d LCI</title>
-<style>
-  :root {
-    --bg-dark: #060911;
-    --glass: rgba(15, 22, 36, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.11);
-    --text-main: #f4f7fb;
-    --text-muted: #9fb2cc;
-    --accent-blue: #3b82f6;
-    --accent-cyan: #22d3ee;
-    --accent-amber: #f59e0b;
-    --accent-red: #ef4444;
-    --accent-green: #10b981;
-  }
-
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg-dark);
-    color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-
-  .ambient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background:
-      radial-gradient(circle at 18% 22%, rgba(29, 78, 216, 0.24), transparent 42%),
-      radial-gradient(circle at 52% 48%, rgba(16, 185, 129, 0.22), transparent 48%),
-      radial-gradient(circle at 82% 76%, rgba(190, 24, 93, 0.22), transparent 45%),
-      #05080f;
-  }
-
-  .launcher-shell {
-    position: relative;
-    z-index: 5;
-    display: grid;
-    grid-template-columns: 78px 1.04fr 1.32fr 1.02fr;
-    gap: 10px;
-    padding: 10px;
-    width: 100%;
-    height: 100%;
-  }
-
-  .card {
-    background: var(--glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--glass-border);
-    border-radius: 18px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    overflow: hidden;
-  }
-
-  .dock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 6px;
-  }
-
-  .clock-box { text-align: center; }
-  .clock-time { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
-  .clock-date { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
-
-  .dock-apps {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    align-items: center;
-  }
-
-  .dock-btn {
-    width: 58px;
-    height: 44px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    color: var(--text-main);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: transform 0.15s ease, background 0.15s ease;
-  }
-
-  .dock-btn span.dock-lbl {
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    color: #dbeafe;
-    line-height: 1;
-  }
-
-  .dock-btn:active,
-  .dock-btn.key-focus {
-    transform: scale(0.95);
-    background: rgba(59, 130, 246, 0.34);
-    border-color: #93c5fd;
-  }
-
-  .nav-card, .cockpit-card, .media-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 12px;
-  }
-
-  .nav-card {
-    background: linear-gradient(160deg, rgba(16, 46, 138, 0.88), rgba(6, 18, 62, 0.94));
-    border-color: rgba(96, 165, 250, 0.42);
-  }
-
-  .cockpit-card {
-    background:
-      linear-gradient(155deg, rgba(110, 231, 183, 0.28), rgba(16, 185, 129, 0.18) 52%, rgba(6, 78, 59, 0.44));
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border-color: rgba(110, 231, 183, 0.45);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(209, 250, 229, 0.35);
-  }
-
-  .media-card {
-    background: linear-gradient(160deg, rgba(164, 31, 82, 0.78), rgba(66, 11, 36, 0.88));
-    border-color: rgba(251, 113, 133, 0.36);
-  }
-
-  .card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #bfdbfe;
-  }
-
-  .cockpit-card .card-header { color: #d1fae5; }
-  .media-card .card-header { color: #ffe4e6; }
-
-  .weather-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(8, 25, 58, 0.78);
-    border: 1px solid rgba(125, 211, 252, 0.48);
-    color: #e0f2fe;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .map-canvas {
-    position: relative;
-    flex: 1;
-    margin: 10px 0;
-    border-radius: 14px;
-    background: linear-gradient(155deg, #0d182b 0%, #09111e 100%);
-    border: 1px solid rgba(255,255,255,0.08);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .route-pill {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    background: rgba(10, 16, 28, 0.86);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 10px;
-    padding: 7px 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-  }
-
-  .quick-shortcuts {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-
-  .short-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
-    padding: 7px 6px;
-    color: var(--text-main);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .cockpit-card .short-btn {
-    background: rgba(110, 231, 183, 0.18);
-    border-color: rgba(110, 231, 183, 0.36);
-    color: #ecfdf5;
-  }
-
-  .gauges-row {
-    display: grid;
-    grid-template-columns: 1.15fr auto 0.95fr;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .gauge-box {
-    background: rgba(7, 11, 20, 0.65);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 14px;
-    padding: 8px 8px;
-    text-align: center;
-  }
-
-  .gauge-val {
-    font-size: 25px;
-    font-weight: 800;
-    line-height: 1.05;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .gauge-unit { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
-
-  .center-clock-box {
-    min-width: 68px;
-    height: 56px;
-    padding: 0 8px;
-    border-radius: 13px;
-    background: rgba(16, 185, 129, 0.22);
-    border: 1px solid rgba(110, 231, 183, 0.42);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .center-clock-label { font-size: 9px; color: #d1fae5; letter-spacing: 0.4px; }
-  .center-clock-val { font-size: 16px; font-weight: 800; color: #a7f3d0; font-variant-numeric: tabular-nums; }
-
-  .temp-card {
-    height: 56px;
-    padding: 0 8px;
-    border-radius: 13px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-
-  .temp-card.engine-card {
-    background: rgba(45, 14, 18, 0.72);
-    border: 1px solid rgba(251, 146, 60, 0.45);
-  }
-
-  .temp-card.engine-card.warm {
-    background: rgba(69, 39, 8, 0.82);
-    border-color: rgba(251, 191, 36, 0.75);
-  }
-
-  .temp-card.engine-card.hot {
-    background: rgba(127, 29, 29, 0.88);
-    border-color: rgba(248, 113, 113, 0.92);
-  }
-
-  .temp-card-top {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    line-height: 1;
-    color: #fdba74;
-  }
-
-  .temp-card-val {
-    font-size: 16px;
-    font-weight: 800;
-    line-height: 1.15;
-    margin-top: 2px;
-    font-variant-numeric: tabular-nums;
-    color: #86efac;
-  }
-
-  .temp-card.engine-card.warm .temp-card-val { color: #fde047; }
-  .temp-card.engine-card.hot .temp-card-val { color: #fca5a5; }
-
-  .car-visual-stage {
-    position: relative;
-    flex: 1;
-    margin: 8px 0;
-    border-radius: 14px;
-    background:
-      radial-gradient(circle at 50% 62%, rgba(110, 231, 183, 0.22), rgba(5, 24, 19, 0.85) 76%);
-    border: 1px solid rgba(110, 231, 183, 0.24);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 6px 26px;
-    perspective: 780px;
-    overflow: hidden;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-
-  .car-visual-stage.lights-park {
-    border-color: rgba(125, 211, 252, 0.65);
-    box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.18);
-  }
-
-  .car-visual-stage.lights-low {
-    border-color: rgba(125, 211, 252, 0.88);
-    box-shadow: inset 0 0 26px rgba(56, 189, 248, 0.28), 0 0 18px rgba(56, 189, 248, 0.22);
-  }
-
-  .car-visual-stage.lights-high {
-    border-color: rgba(254, 240, 138, 0.95);
-    box-shadow: inset 0 0 32px rgba(253, 224, 71, 0.32), 0 0 22px rgba(253, 224, 71, 0.25);
-  }
-
-  .car-visual-stage.door-alert {
-    border-color: rgba(248, 113, 113, 0.82);
-    box-shadow: inset 0 0 22px rgba(239, 68, 68, 0.25);
-  }
-
-  .real-car-3d {
-    height: 150px;
-    max-height: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 16px;
-    position: relative;
-    transform-style: preserve-3d;
-    overflow: hidden;
-    border: 1px solid rgba(110, 231, 183, 0.42);
-    box-shadow: 0 18px 28px rgba(0, 0, 0, 0.7);
-    background: #071412;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: rotateY(0deg) rotateX(0deg) scale(1);
-  }
-
-  .real-car-3d.auto-spin {
-    animation: rock3dE61Photo 7s ease-in-out infinite;
-  }
-
-  .real-car-3d.static-photo {
-    animation: none !important;
-    transform: rotateY(0deg) rotateX(0deg) scale(1) !important;
-  }
-
-  @keyframes rock3dE61Photo {
-    0% { transform: rotateY(-14deg) rotateX(4deg) scale(1.01); }
-    50% { transform: rotateY(14deg) rotateX(-3deg) scale(1.03); }
-    100% { transform: rotateY(-14deg) rotateX(4deg) scale(1.01); }
-  }
-
-  .real-car-3d img,
-  .real-car-3d video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    background: #071412;
-  }
-
-  .car-badge-top {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    z-index: 3;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: #ecfdf5;
-    background: rgba(6, 40, 30, 0.82);
-    padding: 2px 7px;
-    border-radius: 999px;
-    border: 1px solid rgba(110, 231, 183, 0.38);
-  }
-
-  .spin-controls {
-    position: absolute;
-    bottom: 5px;
-    right: 8px;
-    display: flex;
-    gap: 5px;
-    z-index: 6;
-  }
-
-  .spin-btn {
-    background: rgba(6, 40, 30, 0.88);
-    border: 1px solid rgba(110, 231, 183, 0.38);
-    color: #ecfdf5;
-    border-radius: 8px;
-    padding: 3px 8px;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .spin-btn.active {
-    background: rgba(16, 185, 129, 0.45);
-    border-color: #6ee7b7;
-  }
-
-  .status-strip {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-    background: rgba(7, 11, 20, 0.72);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 11px;
-    padding: 5px 5px;
-    font-size: 10px;
-  }
-
-  .warn-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 4px 4px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 8.5px;
-    text-align: center;
-    cursor: pointer;
-    border: 1px solid transparent;
-    background: transparent;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .warn-ok {
-    background: rgba(16, 185, 129, 0.16);
-    border-color: rgba(110, 231, 183, 0.32);
-    color: #6ee7b7;
-  }
-
-  .warn-amber {
-    background: rgba(245, 158, 11, 0.22);
-    border-color: rgba(252, 211, 77, 0.38);
-    color: #fcd34d;
-  }
-
-  .warn-alert {
-    background: rgba(239, 68, 68, 0.24);
-    border-color: rgba(248, 113, 113, 0.48);
-    color: #fca5a5;
-  }
-
-  .warn-light {
-    background: rgba(56, 189, 248, 0.24);
-    border-color: rgba(125, 211, 252, 0.52);
-    color: #bae6fd;
-  }
-
-  .warn-high {
-    background: rgba(250, 204, 21, 0.24);
-    border-color: rgba(254, 240, 138, 0.58);
-    color: #fef08a;
-  }
-
-  .source-tabs { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
-
-  .source-tab {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.10);
-    color: #e2e8f0;
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 10px;
-    cursor: pointer;
-  }
-
-  .source-tab.active {
-    background: rgba(244, 114, 182, 0.28);
-    border-color: rgba(251, 113, 133, 0.65);
-    color: #ffe4e6;
-    font-weight: 600;
-  }
-
-  .media-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    margin: 8px 0;
-  }
-
-  .album-art {
-    width: 86px;
-    height: 86px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #be185d, #311042, #e11d48);
-    border: 1px solid rgba(255,255,255,0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
-    margin-bottom: 8px;
-  }
-
-  .track-title { font-size: 13px; font-weight: 700; }
-  .track-artist { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-  .progress-wrap {
-    width: 100%;
-    height: 4px;
-    background: rgba(255,255,255,0.14);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 10px;
-  }
-
-  .progress-fill { width: 42%; height: 100%; background: #fb7185; }
-
-  .media-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-  }
-
-  .ctrl-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.10);
-    border: 1px solid rgba(255,255,255,0.14);
-    color: #fff;
-    font-size: 15px;
-    cursor: pointer;
-  }
-
-  .ctrl-btn.play {
-    width: 48px;
-    height: 48px;
-    background: #e11d48;
-    border-color: #fda4af;
-    font-size: 17px;
-  }
-
-  .reverse-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 35;
-    background: rgba(4, 7, 13, 0.94);
-    backdrop-filter: blur(14px);
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 14px;
-  }
-
-  .reverse-overlay.open {
-    display: flex;
-  }
-
-  .reverse-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .gear-pill {
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    background: rgba(239, 68, 68, 0.25);
-    border: 1px solid rgba(248, 113, 113, 0.65);
-    color: #fecaca;
-  }
-
-  .reverse-stage {
-    position: relative;
-    flex: 1;
-    margin: 10px 0;
-    border-radius: 18px;
-    overflow: hidden;
-    background: #050912;
-    border: 1px solid rgba(110, 231, 183, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .reverse-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
-  }
-
-  .pdc-grid {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    padding: 16px;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    justify-items: center;
-    align-items: center;
-  }
-
-  .pdc-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    width: min(560px, 95%);
-  }
-
-  .pdc-cell {
-    border-radius: 14px;
-    padding: 10px;
-    text-align: center;
-    background: rgba(15, 23, 42, 0.85);
-    border: 2px solid rgba(16, 185, 129, 0.55);
-    color: #a7f3d0;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .pdc-cell.warn {
-    border-color: rgba(245, 158, 11, 0.85);
-    background: rgba(120, 53, 15, 0.55);
-    color: #fde68a;
-  }
-
-  .pdc-cell.danger {
-    border-color: rgba(239, 68, 68, 0.95);
-    background: rgba(127, 29, 29, 0.72);
-    color: #fecaca;
-  }
-
-  .pdc-center-car {
-    padding: 12px 22px;
-    border-radius: 16px;
-    background: rgba(6, 78, 59, 0.45);
-    border: 1px solid rgba(110, 231, 183, 0.55);
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    color: #ecfdf5;
-  }
-
-  .reverse-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .drawer-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: rgba(4, 7, 13, 0.85);
-    backdrop-filter: blur(12px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-  }
-
-  .drawer-overlay.open { display: flex; }
-
-  .drawer-panel {
-    width: min(740px, 96vw);
-    max-height: 86vh;
-    display: flex;
-    flex-direction: column;
-    background: #0e1626;
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 20px;
-    padding: 16px;
-  }
-
-  .drawer-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-top: 12px;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-
-  .app-tile {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 14px;
-    padding: 12px 8px;
-    text-align: center;
-    color: var(--text-main);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .app-tile span {
-    display: block;
-    font-size: 22px;
-    margin-bottom: 5px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rakim Android — BMW E61</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --panel: #0d1424;
+      --panel-2: #121c33;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #9aa7bf;
+      --blue: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.22);
+      --green: #0f766e;
+      --green-soft: rgba(20, 184, 166, 0.16);
+      --rose: #9f1239;
+      --rose-soft: rgba(225, 29, 72, 0.18);
+      --amber: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 98px 1.05fr 1.15fr 1.05fr;
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+    }
+
+    /* Sol Menü */
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .clock-box {
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .clock-time {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+
+    .brand-tag {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    /* Kartlar */
+    .card {
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .card-nav {
+      background: linear-gradient(180deg, #0b1938 0%, #091226 100%);
+    }
+
+    .card-car {
+      background: linear-gradient(180deg, #0a2420 0%, #071715 100%);
+    }
+
+    .card-media {
+      background: linear-gradient(180deg, #2a0a18 0%, #17070f 100%);
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .title-lg {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .map-box {
+      flex: 1;
+      margin: 10px 0;
+      border-radius: 14px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+        #0e244c;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 10px;
+    }
+
+    .route-line {
+      position: absolute;
+      left: -10%;
+      bottom: 12%;
+      width: 125%;
+      height: 5px;
+      background: #3b82f6;
+      transform: rotate(-28deg);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+    }
+
+    .eta-pill {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      background: rgba(7, 15, 31, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Orta Araç Kartı */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .car-stage {
+      flex: 1;
+      margin: 10px 0;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .car-model {
+      font-size: 15px;
+      font-weight: 700;
+      color: #99f6e4;
+    }
+
+    .car-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .car-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: rgba(217, 119, 6, 0.28);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #fde68a;
+    }
+
+    /* Sağ Medya Kartı */
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .src-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .src-btn.active {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #fff;
+    }
+
+    .now-playing {
+      flex: 1;
+      margin: 8px 0;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .track-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-sub {
+      font-size: 11px;
+      color: #fda4af;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .usb-list {
+      margin-top: 8px;
+      max-height: 92px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .usb-list.visible {
+      display: flex;
+    }
+
+    .usb-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .usb-item.playing {
+      background: rgba(225, 29, 72, 0.28);
+      border-color: #fb7185;
+    }
+
+    .transport-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .play-btn {
+      background: #e11d48;
+      color: #fff;
+    }
+
+    /* Çekmece / Modal */
+    .drawer {
+      position: fixed;
+      inset: 12px;
+      background: rgba(8, 13, 24, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .app-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      word-break: break-word;
+    }
+  </style>
 </head>
 <body>
-<div class="ambient-bg"></div>
-
-<div class="launcher-shell">
-  <aside class="card dock">
-    <div class="clock-box">
-      <div class="clock-time" id="clockTime">22:24</div>
-      <div class="clock-date" id="clockDate">12 Ara</div>
-    </div>
-
-    <div class="dock-apps">
-      <button class="dock-btn" id="btnDockMaps" title="Google Maps Go" type="button">
-        <span>🗺️</span>
-        <span class="dock-lbl">MAPS</span>
-      </button>
-      <button class="dock-btn" id="btnDockWaze" title="Waze" type="button">
-        <span>🧭</span>
-        <span class="dock-lbl">WAZE</span>
-      </button>
-      <button class="dock-btn" id="btnDockPlayStore" title="Play Store" type="button">
-        <span>🛒</span>
-        <span class="dock-lbl">STORE</span>
-      </button>
-      <button class="dock-btn" id="btnDockApps" title="Uygulamalar (Basılı Tut: Araç Menüsü)" type="button">
-        <span>⠿</span>
-        <span class="dock-lbl">APPS</span>
-      </button>
-    </div>
-
-    <div style="font-size:8px; font-weight:700; letter-spacing:0.4px; color:var(--text-muted); text-align:center; line-height:1.25;">RAKIM<br/>ANDROID</div>
-  </aside>
-
-  <section class="card nav-card">
-    <div class="card-header">
-      <span>Google Maps Go</span>
-      <button class="weather-chip" id="navWeatherChip" type="button" title="Araç Dış Hava Durumu">
-        <span id="weatherIcon">❄️</span>
-        <span id="weatherText">Soğuk • +4°C</span>
-      </button>
-    </div>
-
-    <div class="map-canvas" id="mapCanvas">
-      <svg width="100%" height="100%" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice">
-        <rect width="320" height="210" fill="#0b1322" />
-        <path d="M 0 55 L 320 55 M 0 135 L 320 135 M 85 0 L 85 210 M 215 0 L 215 210" stroke="rgba(148,163,184,0.14)" stroke-width="6" />
-        <path d="M 20 185 C 95 160, 125 95, 295 35" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" />
-        <circle cx="20" cy="185" r="7" fill="#22d3ee" />
-        <circle cx="295" cy="35" r="7" fill="#10b981" />
-      </svg>
-      <div class="route-pill">
-        <span>↗ 450 m • Kuzeydoğu</span>
-        <strong style="color:#6ee7b7;">18 dk • 14.2 km</strong>
-      </div>
-    </div>
-
-    <div class="quick-shortcuts">
-      <button class="short-btn" id="btnHomeRoute" type="button">🏠 Ev</button>
-      <button class="short-btn" id="btnFuelRoute" type="button">⛽ İstasyon</button>
-      <button class="short-btn" id="btnLaunchMaps" type="button">▶ Maps Go</button>
-    </div>
-  </section>
-
-  <section class="card cockpit-card">
-    <div class="gauges-row">
-      <div class="gauge-box">
-        <div class="gauge-val" id="speedVal">0</div>
-        <div class="gauge-unit">KM/S</div>
+  <div class="app">
+    <!-- Sol Menü -->
+    <aside class="sidebar">
+      <div class="clock-box">
+        <div id="clockTime" class="clock-time">--:--</div>
+        <div id="clockDate" class="clock-date">-- ---</div>
       </div>
 
-      <div class="center-clock-box">
-        <div class="center-clock-label">SAAT</div>
-        <div class="center-clock-val" id="centerClockVal">22:24</div>
+      <div class="nav-list">
+        <button class="nav-btn" onclick="openPkg('com.google.android.apps.maps')">MAPS</button>
+        <button class="nav-btn" onclick="openPkg('com.waze')">WAZE</button>
+        <button class="nav-btn" onclick="openPkg('com.android.vending')">STORE</button>
+        <button id="appsBtn" class="nav-btn" onclick="openAppsDrawer()">APPS</button>
       </div>
 
-      <div class="temp-card engine-card" id="tempNumBox" title="Motor Soğutma Suyu Harareti">
-        <div class="temp-card-top"><span>🌡️</span><span>HARARET</span></div>
-        <div class="temp-card-val" id="tempNumVal">90°C</div>
-      </div>
-    </div>
+      <div class="brand-tag">RAKIM<br />ANDROID</div>
+    </aside>
 
-    <div class="car-visual-stage" id="carStage">
-      <div class="real-car-3d auto-spin" id="car3dBox">
-        <span class="car-badge-top">BMW E61 530d</span>
-        <video id="e61Vid" src="e61_spin.mp4" autoplay loop muted playsinline></video>
-        <img id="e61Img" src="1797107164833.jpg" alt="BMW E61" style="display:none;" />
+    <!-- Harita Kartı -->
+    <section class="card card-nav">
+      <div class="top-row">
+        <div class="title-lg">Google<br />Maps Go</div>
+        <div id="weatherBadge" class="badge">Soğuk • +4°C</div>
       </div>
 
-      <div class="spin-controls">
-        <button class="spin-btn" id="btnTurnLeft" type="button">↺</button>
-        <button class="spin-btn active" id="btnAutoSpin" type="button">3D Dönüş</button>
-        <button class="spin-btn" id="btnTurnRight" type="button">↻</button>
+      <div class="map-box">
+        <div class="route-line"></div>
+        <div class="eta-pill">
+          ↗ 450 m • 18 dk<br />
+          Kuzeydoğu • 14.2 km
+        </div>
       </div>
-    </div>
 
-    <div class="status-strip">
-      <button id="doorSummaryBadge" class="warn-pill warn-ok" type="button" title="Kapı Durumu">Kapılar Kapalı</button>
-      <button id="beltBadge" class="warn-pill warn-ok" type="button" title="Kemer Durumu">Kemer Takılı</button>
-      <button id="brakeBadge" class="warn-pill warn-amber" type="button" title="El Freni Durumu">El Freni</button>
-      <button id="lightsBadge" class="warn-pill warn-ok" type="button" title="Far Durumu">Farlar Kapalı</button>
-      <button id="btnToggleReverse" class="warn-pill warn-light" type="button" title="Geri Görüş ve Park Sensörü">📷 Geri / PDC</button>
-    </div>
-  </section>
-
-  <section class="card media-card">
-    <div>
-      <div class="card-header">
-        <span>Evrensel Medya</span>
-        <span id="mediaSourceLabel" style="color:#fda4af;">BLUETOOTH</span>
+      <div class="btn-row">
+        <button class="action-btn" onclick="openMaps()">Ev</button>
+        <button class="action-btn" onclick="openMaps()">İstasyon</button>
+        <button class="action-btn" onclick="openMaps()">Maps Go</button>
       </div>
-      <div class="source-tabs" id="sourceTabs">
-        <button class="source-tab active" data-src="BLUETOOTH" type="button">BT</button>
-        <button class="source-tab" data-src="SPOTIFY" type="button">Spotify</button>
-        <button class="source-tab" data-src="YOUTUBE" type="button">YouTube</button>
-        <button class="source-tab" data-src="USB" type="button">USB</button>
-        <button class="source-tab" data-src="RADYO" type="button">Radyo</button>
+    </section>
+
+    <!-- Araç Kartı -->
+    <section class="card card-car">
+      <div class="telemetry-grid">
+        <div class="stat-box">
+          <div id="speedVal" class="stat-val">0</div>
+          <div class="stat-lbl">KM/S</div>
+        </div>
+        <div class="stat-box">
+          <div id="carClockVal" class="stat-val">--:--</div>
+          <div class="stat-lbl">SAAT</div>
+        </div>
+        <div class="stat-box">
+          <div id="tempVal" class="stat-val">90°C</div>
+          <div class="stat-lbl">HARARET</div>
+        </div>
       </div>
-    </div>
 
-    <div class="media-center">
-      <div class="album-art" id="albumArt">📶</div>
-      <div class="track-title" id="trackTitle">Bluetooth Ses</div>
-      <div class="track-artist" id="trackArtist">Telefon / Cihaz Bağlantısı • Hazır</div>
-      <div class="progress-wrap">
-        <div class="progress-fill" id="progressFill"></div>
+      <div class="car-stage">
+        <div class="car-model">BMW E61 530d</div>
+        <div id="carStatusText" class="car-sub">LCI Touring • Hazır</div>
+        <div class="car-actions">
+          <button class="chip-btn" onclick="toggleSpin()">3D Dönüş</button>
+          <button id="brakeBtn" class="chip-btn active" onclick="toggleBrake()">El Freni</button>
+          <button class="chip-btn" onclick="toggleReverse()">Geri / PDC</button>
+          <button class="chip-btn" onclick="openOriginalMenu()">Orijinal Menü</button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="media-controls">
-      <button class="ctrl-btn" id="btnPrev" type="button">⏮</button>
-      <button class="ctrl-btn play" id="btnPlay" type="button">▶</button>
-      <button class="ctrl-btn" id="btnNext" type="button">⏭</button>
-    </div>
-  </section>
-</div>
+    <!-- Medya Kartı -->
+    <section class="card card-media">
+      <div class="top-row">
+        <div>
+          <div class="title-lg">Evrensel<br />Medya</div>
+        </div>
+        <div id="activeSourceBadge" class="badge">BLUETOOTH</div>
+      </div>
 
-<div class="reverse-overlay" id="reverseOverlay">
-  <div class="reverse-top">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <strong style="font-size:14px;">📷 Geri Görüş & Park Sensörü (PDC)</strong>
-      <span class="gear-pill" id="gearBadge">VİTES: R</span>
-    </div>
-    <div style="display:flex; gap:6px;">
-      <button class="short-btn" id="btnSimPdc" type="button">📡 Sensör Testi</button>
-      <button class="short-btn" id="btnCloseReverse" type="button">✕ Kapat</button>
-    </div>
+      <div class="source-row">
+        <button id="src-BLUETOOTH" class="src-btn active" onclick="selectSource('BLUETOOTH')">BT</button>
+        <button id="src-YOUTUBE" class="src-btn" onclick="selectSource('YOUTUBE')">YouTube</button>
+        <button id="src-USB" class="src-btn" onclick="selectSource('USB')">USB</button>
+        <button id="src-RADYO" class="src-btn" onclick="selectSource('RADYO')">Radyo</button>
+      </div>
+
+      <div class="now-playing">
+        <div id="trackTitle" class="track-title">Bluetooth Ses</div>
+        <div id="trackSub" class="track-sub">Telefon / Cihaz Bağlantısı • Hazır</div>
+        <div id="usbList" class="usb-list"></div>
+      </div>
+
+      <div class="transport-row">
+        <button class="action-btn" onclick="sendMedia('PREV')">⏮</button>
+        <button class="action-btn play-btn" onclick="sendMedia('PLAY_PAUSE')">⏯</button>
+        <button class="action-btn" onclick="sendMedia('NEXT')">⏭</button>
+      </div>
+    </section>
   </div>
 
-  <div class="reverse-stage">
-    <video class="reverse-video" id="reverseCamVideo" autoplay playsinline muted></video>
-    <div class="pdc-grid" id="pdcGrid">
-      <div class="pdc-row">
-        <div class="pdc-cell" id="pdcFL">ÖN SOL<br/><span id="pdcFLVal">120 cm</span></div>
-        <div class="pdc-cell" id="pdcFC">ÖN ORTA<br/><span id="pdcFCVal">140 cm</span></div>
-        <div class="pdc-cell" id="pdcFR">ÖN SAĞ<br/><span id="pdcFRVal">125 cm</span></div>
-      </div>
-
-      <div class="pdc-center-car" id="pdcStatusBanner">GERİ GÖRÜŞ & SENSÖR AKTİF</div>
-
-      <div class="pdc-row">
-        <div class="pdc-cell" id="pdcRL">ARKA SOL<br/><span id="pdcRLVal">95 cm</span></div>
-        <div class="pdc-cell" id="pdcRC">ARKA ORTA<br/><span id="pdcRCVal">68 cm</span></div>
-        <div class="pdc-cell" id="pdcRR">ARKA SAĞ<br/><span id="pdcRRVal">110 cm</span></div>
-      </div>
+  <!-- Uygulamalar Çekmecesi -->
+  <div id="appsDrawer" class="drawer">
+    <div class="drawer-head">
+      <div class="title-lg">Yüklü Uygulamalar</div>
+      <button class="action-btn" onclick="closeAppsDrawer()">Kapat</button>
     </div>
+    <div id="appsGrid" class="apps-grid"></div>
   </div>
 
-  <div class="reverse-bottom">
-    <span style="font-size:11px; color:var(--text-muted);" id="camSourceNote">Kamera / Sensör verisi araç köprüsünden okunur.</span>
-    <button class="short-btn" id="btnOpenNativeCam" type="button">🎥 Sistem Kamerası</button>
-  </div>
-</div>
+  <script>
+    let currentSource = "BLUETOOTH";
+    let usbTracks = [];
+    let currentUsbIndex = -1;
+    let reverseActive = false;
 
-<div class="drawer-overlay" id="drawerOverlay">
-  <div class="drawer-panel">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>Yüklü Uygulamalar</strong>
-      <div style="display:flex; gap:6px;">
-        <button class="short-btn" id="btnRefreshApps" type="button">↻ Yenile</button>
-        <button class="short-btn" id="btnCloseDrawer" type="button">Kapat ✕</button>
-      </div>
-    </div>
-    <div class="drawer-grid" id="drawerGrid"></div>
-  </div>
-</div>
-
-<script>
-  const LIGHT_MODES = ["OFF", "PARK", "LOW", "HIGH"];
-  const LIGHT_LABELS = {
-    OFF: "Farlar Kapalı",
-    PARK: "Park / Angel",
-    LOW: "Kısa Far",
-    HIGH: "Uzun Far"
-  };
-
-  const DEFAULT_APPS = [
-    { name: "Maps Go", pkg: "com.google.android.apps.mapslite", icon: "🗺️" },
-    { name: "Waze", pkg: "com.waze", icon: "🧭" },
-    { name: "Play Store", pkg: "com.android.vending", icon: "🛒" },
-    { name: "YouTube", pkg: "com.google.android.youtube", icon: "▶️" },
-    { name: "Spotify", pkg: "com.spotify.music", icon: "🟢" },
-    { name: "Ayarlar", pkg: "com.android.settings", icon: "⚙️" }
-  ];
-
-  const SOURCE_META = {
-    BLUETOOTH: { title: "Bluetooth Ses", artist: "Telefon / Cihaz Bağlantısı", art: "📶" },
-    SPOTIFY: { title: "Spotify", artist: "Müzik Akışı", art: "🟢" },
-    YOUTUBE: { title: "YouTube", artist: "Video & Müzik", art: "▶️" },
-    USB: { title: "USB Medya", artist: "Yerel Dosyalar", art: "💾" },
-    RADYO: { title: "Radyo", artist: "FM / Dijital Yayın", art: "📻" }
-  };
-
-  const state = {
-    playing: false,
-    muted: false,
-    source: "BLUETOOTH",
-    angleY: 0,
-    autoSpin: true,
-    reverseOpen: false,
-    reverseManualOverride: false,
-    installedApps: [],
-    car: {
-      gear: "P",
-      doorsOpen: false,
-      doors: { fl: false, fr: false, rl: false, rr: false, trunk: false },
-      seatbelt: true,
-      handbrake: true,
-      lightsMode: "OFF",
-      coolantTemp: 90,
-      ambientTemp: 4,
-      weatherCondition: "",
-      speedKmh: 0,
-      pdc: {
-        fl: 120,
-        fc: 140,
-        fr: 125,
-        rl: 95,
-        rc: 68,
-        rr: 110
-      }
-    }
-  };
-
-  const sources = ["BLUETOOTH", "SPOTIFY", "YOUTUBE", "USB", "RADYO"];
-  let sourceIndex = 0;
-
-  const vidEl = document.getElementById("e61Vid");
-  const imgEl = document.getElementById("e61Img");
-  const boxEl = document.getElementById("car3dBox");
-  const drawer = document.getElementById("drawerOverlay");
-  const drawerGrid = document.getElementById("drawerGrid");
-  const reverseOverlay = document.getElementById("reverseOverlay");
-  const reverseCamVideo = document.getElementById("reverseCamVideo");
-
-  function syncReverseOverlay() {
-    reverseOverlay.classList.toggle("open", state.reverseOpen);
-    document.getElementById("gearBadge").textContent = `VİTES: ${state.car.gear || "R"}`;
-    if (state.reverseOpen) {
-      if (window.AndroidLauncher && typeof window.AndroidLauncher.onReverseViewChanged === "function") {
-        window.AndroidLauncher.onReverseViewChanged(true);
-      }
-      if (!reverseCamVideo.srcObject && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
-          .then(stream => {
-            reverseCamVideo.srcObject = stream;
-            reverseCamVideo.style.display = "block";
-            document.getElementById("camSourceNote").textContent = "Canlı kamera görüntüsü aktif.";
-          })
-          .catch(() => {
-            reverseCamVideo.style.display = "none";
-            document.getElementById("camSourceNote").textContent = "Kamera akışı bağlanmadı; PDC mesafe sensörleri aktif.";
-          });
-      }
-    } else {
-      if (window.AndroidLauncher && typeof window.AndroidLauncher.onReverseViewChanged === "function") {
-        window.AndroidLauncher.onReverseViewChanged(false);
-      }
-      if (reverseCamVideo.srcObject) {
-        reverseCamVideo.srcObject.getTracks().forEach(t => t.stop());
-        reverseCamVideo.srcObject = null;
-      }
-      reverseCamVideo.style.display = "none";
-    }
-  }
-
-  function setReverseOpen(open, manual = true) {
-    state.reverseOpen = Boolean(open);
-    state.reverseManualOverride = manual;
-    syncReverseOverlay();
-  }
-
-  function applyPdcCell(cellId, valId, cmVal) {
-    const cell = document.getElementById(cellId);
-    const valEl = document.getElementById(valId);
-    const safe = Number.isFinite(Number(cmVal)) ? Math.max(0, Math.min(250, Math.round(Number(cmVal)))) : 120;
-    valEl.textContent = `${safe} cm`;
-    cell.classList.remove("warn", "danger");
-    if (safe <= 35) {
-      cell.classList.add("danger");
-    } else if (safe <= 75) {
-      cell.classList.add("warn");
-    }
-    return safe;
-  }
-
-  function renderPdc() {
-    const p = state.car.pdc || {};
-    const vals = [
-      applyPdcCell("pdcFL", "pdcFLVal", p.fl),
-      applyPdcCell("pdcFC", "pdcFCVal", p.fc),
-      applyPdcCell("pdcFR", "pdcFRVal", p.fr),
-      applyPdcCell("pdcRL", "pdcRLVal", p.rl),
-      applyPdcCell("pdcRC", "pdcRCVal", p.rc),
-      applyPdcCell("pdcRR", "pdcRRVal", p.rr)
-    ];
-    const minDist = Math.min(...vals);
-    const banner = document.getElementById("pdcStatusBanner");
-    if (minDist <= 35) {
-      banner.textContent = `DİKKAT • ENGEL ÇOK YAKIN (${minDist} cm)`;
-    } else if (minDist <= 75) {
-      banner.textContent = `YAKLAŞIYOR • EN YAKIN ${minDist} cm`;
-    } else {
-      banner.textContent = `SENSÖRLER NORMAL • EN YAKIN ${minDist} cm`;
-    }
-  }
-
-  function syncMediaAnd3d() {
-    const btn = document.getElementById("btnAutoSpin");
-    if (state.autoSpin) {
-      btn.classList.add("active");
-      boxEl.classList.remove("static-photo");
-      boxEl.classList.add("auto-spin");
-      boxEl.style.transform = "";
-      imgEl.style.display = "none";
-      vidEl.style.display = "block";
-      vidEl.play().catch(() => {
-        vidEl.style.display = "none";
-        imgEl.style.display = "block";
-      });
-    } else {
-      btn.classList.remove("active");
-      boxEl.classList.remove("auto-spin");
-      boxEl.classList.add("static-photo");
-      boxEl.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
-      vidEl.pause();
-      vidEl.style.display = "none";
-      imgEl.style.display = "block";
-    }
-  }
-
-  vidEl.addEventListener("loadeddata", () => {
-    if (state.autoSpin) syncMediaAnd3d();
-  });
-
-  vidEl.addEventListener("error", () => {
-    vidEl.style.display = "none";
-    imgEl.style.display = "block";
-  });
-
-  function resolveWeatherDisplay(rawCondition, ambTemp) {
-    const cond = String(rawCondition || "").trim().toLowerCase();
-    if (cond.includes("rain") || cond.includes("yağmur") || cond.includes("regen")) {
-      return { icon: "🌧️", label: "Yağmurlu" };
-    }
-    if (cond.includes("snow") || cond.includes("kar") || cond.includes("schnee")) {
-      return { icon: "❄️", label: "Karlı" };
-    }
-    if (cond.includes("fog") || cond.includes("sis") || cond.includes("nebel")) {
-      return { icon: "🌫️", label: "Sisli" };
-    }
-    if (cond.includes("cloud") || cond.includes("bulut") || cond.includes("bewölkt")) {
-      return { icon: "☁️", label: "Bulutlu" };
-    }
-    if (cond.includes("clear") || cond.includes("sun") || cond.includes("açık") || cond.includes("güneş")) {
-      return { icon: ambTemp <= 4 ? "🌤️" : "☀️", label: ambTemp <= 4 ? "Açık" : "Güneşli" };
-    }
-    if (ambTemp <= 0) return { icon: "❄️", label: "Don / Buz" };
-    if (ambTemp <= 5) return { icon: "❄️", label: "Soğuk" };
-    if (ambTemp >= 22) return { icon: "☀️", label: "Sıcak" };
-    return { icon: "🌤️", label: "Ilıman" };
-  }
-
-  function renderCarStatus() {
-    const c = state.car;
-    const doorBtn = document.getElementById("doorSummaryBadge");
-    const beltBtn = document.getElementById("beltBadge");
-    const brakeBtn = document.getElementById("brakeBadge");
-    const lightsBtn = document.getElementById("lightsBadge");
-    const revBtn = document.getElementById("btnToggleReverse");
-    const tempBox = document.getElementById("tempNumBox");
-    const tempNumEl = document.getElementById("tempNumVal");
-    const weatherIconEl = document.getElementById("weatherIcon");
-    const weatherTextEl = document.getElementById("weatherText");
-    const stage = document.getElementById("carStage");
-
-    const openDoors = Object.entries(c.doors || {})
-      .filter(([, v]) => Boolean(v))
-      .map(([k]) => ({ fl: "Sol Ön", fr: "Sağ Ön", rl: "Sol Arka", rr: "Sağ Arka", trunk: "Bagaj" }[k] || k));
-
-    const isDoorOpen = Boolean(c.doorsOpen) || openDoors.length > 0;
-    doorBtn.textContent = openDoors.length > 0 ? `${openDoors[0]} Açık` : (isDoorOpen ? "Kapı Açık" : "Kapılar Kapalı");
-    doorBtn.className = `warn-pill ${isDoorOpen ? "warn-alert" : "warn-ok"}`;
-
-    beltBtn.textContent = c.seatbelt ? "Kemer Takılı" : "Kemer Yok";
-    beltBtn.className = `warn-pill ${c.seatbelt ? "warn-ok" : "warn-alert"}`;
-
-    brakeBtn.textContent = c.handbrake ? "El Freni" : "Fren İndik";
-    brakeBtn.className = `warn-pill ${c.handbrake ? "warn-amber" : "warn-ok"}`;
-
-    const mode = LIGHT_MODES.includes(c.lightsMode) ? c.lightsMode : "OFF";
-    c.lightsMode = mode;
-    lightsBtn.textContent = LIGHT_LABELS[mode];
-    lightsBtn.className = `warn-pill ${
-      mode === "HIGH" ? "warn-high" : (mode === "LOW" || mode === "PARK") ? "warn-light" : "warn-ok"
-    }`;
-
-    revBtn.className = `warn-pill ${state.reverseOpen || c.gear === "R" ? "warn-alert" : "warn-light"}`;
-
-    const tempVal = Math.max(-30, Math.min(160, Number(c.coolantTemp)));
-    const safeTemp = Number.isFinite(tempVal) ? Math.round(tempVal) : 90;
-    c.coolantTemp = safeTemp;
-    tempNumEl.textContent = `${safeTemp}°C`;
-    tempBox.className = `temp-card engine-card ${
-      safeTemp >= 113 ? "hot" : (safeTemp >= 105 ? "warm" : "")
-    }`;
-
-    const ambVal = Math.max(-50, Math.min(70, Number(c.ambientTemp)));
-    const safeAmb = Number.isFinite(ambVal) ? Math.round(ambVal) : 4;
-    c.ambientTemp = safeAmb;
-    const wInfo = resolveWeatherDisplay(c.weatherCondition, safeAmb);
-    const signStr = safeAmb > 0 ? "+" : "";
-    weatherIconEl.textContent = wInfo.icon;
-    weatherTextEl.textContent = `${wInfo.label} • ${signStr}${safeAmb}°C`;
-
-    stage.classList.remove("lights-park", "lights-low", "lights-high", "door-alert");
-    if (mode === "PARK") stage.classList.add("lights-park");
-    if (mode === "LOW") stage.classList.add("lights-low");
-    if (mode === "HIGH") stage.classList.add("lights-high");
-    if (isDoorOpen || !c.seatbelt || safeTemp >= 113) stage.classList.add("door-alert");
-
-    const speedVal = Math.max(0, Math.min(300, Number(c.speedKmh) || 0));
-    document.getElementById("speedVal").textContent = String(Math.round(speedVal));
-    renderPdc();
-  }
-
-  window.onCarStatusUpdate = function(payload) {
-    let data = payload;
-    if (typeof payload === "string") {
-      try { data = JSON.parse(payload); } catch (_) { return; }
-    }
-    if (!data || typeof data !== "object") return;
-
-    const prevGear = state.car.gear;
-    if (typeof data.gear === "string" && data.gear.trim() !== "") {
-      state.car.gear = data.gear.trim().toUpperCase();
-    }
-    if (typeof data.reverse === "boolean" || typeof data.reverseGear === "boolean") {
-      const isRev = Boolean(data.reverse ?? data.reverseGear);
-      state.car.gear = isRev ? "R" : (state.car.gear === "R" ? "D" : state.car.gear);
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+      const dateStr = `${now.getDate()} ${months[now.getMonth()]}`;
+      document.getElementById("clockTime").textContent = `${hh}:${mm}`;
+      document.getElementById("clockDate").textContent = dateStr;
+      document.getElementById("carClockVal").textContent = `${hh}:${mm}`;
     }
 
-    if (state.car.gear !== prevGear) {
-      if (state.car.gear === "R") {
-        setReverseOpen(true, false);
-      } else if (!state.reverseManualOverride) {
-        setReverseOpen(false, false);
+    function openPkg(pkg) {
+      if (window.AndroidLauncher && window.AndroidLauncher.openPackage) {
+        window.AndroidLauncher.openPackage(pkg);
       }
     }
 
-    if (data.pdc && typeof data.pdc === "object") {
-      state.car.pdc = { ...state.car.pdc, ...data.pdc };
+    function openMaps() {
+      if (window.AndroidLauncher && window.AndroidLauncher.openMapsGo) {
+        window.AndroidLauncher.openMapsGo();
+      } else {
+        openPkg("com.google.android.apps.maps");
+      }
     }
 
-    if (typeof data.doorsOpen === "boolean") state.car.doorsOpen = data.doorsOpen;
-    if (data.doors && typeof data.doors === "object") {
-      state.car.doors = { ...state.car.doors, ...data.doors };
-      state.car.doorsOpen = Object.values(state.car.doors).some(Boolean);
-    }
-    if (typeof data.seatbelt === "boolean") state.car.seatbelt = data.seatbelt;
-    if (typeof data.handbrake === "boolean") state.car.handbrake = data.handbrake;
-    if (typeof data.lightsMode === "string") {
-      const m = data.lightsMode.trim().toUpperCase();
-      if (LIGHT_MODES.includes(m)) state.car.lightsMode = m;
-    } else if (typeof data.lightsOn === "boolean") {
-      state.car.lightsMode = data.lightsOn ? "LOW" : "OFF";
-    }
-    const rawTemp = data.coolantTemp ?? data.tempC ?? data.engineTemp;
-    if (typeof rawTemp === "number" || (typeof rawTemp === "string" && rawTemp.trim() !== "")) {
-      const parsed = Number(rawTemp);
-      if (Number.isFinite(parsed)) state.car.coolantTemp = parsed;
-    }
-    const rawAmbient = data.ambientTemp ?? data.outsideTemp ?? data.exteriorTemp ?? data.tempOut;
-    if (typeof rawAmbient === "number" || (typeof rawAmbient === "string" && rawAmbient.trim() !== "")) {
-      const parsedAmb = Number(rawAmbient);
-      if (Number.isFinite(parsedAmb)) state.car.ambientTemp = parsedAmb;
-    }
-    const rawWeather = data.weather ?? data.weatherCondition ?? data.outsideWeather ?? data.sky;
-    if (typeof rawWeather === "string") {
-      state.car.weatherCondition = rawWeather;
-    }
-    if (typeof data.speedKmh === "number" || typeof data.speed === "number") {
-      state.car.speedKmh = Number(data.speedKmh ?? data.speed);
-    }
-    renderCarStatus();
-  };
-
-  window.updateCarTelemetry = window.onCarStatusUpdate;
-
-  function guessAppIcon(name, pkg) {
-    const text = `${name || ""} ${pkg || ""}`.toLowerCase();
-    if (text.includes("map") || text.includes("waze") || text.includes("nav")) return "🗺️";
-    if (text.includes("youtube")) return "▶️";
-    if (text.includes("spotify") || text.includes("music") || text.includes("audio") || text.includes("radio")) return "🎵";
-    if (text.includes("vending") || text.includes("store")) return "🛒";
-    if (text.includes("settings") || text.includes("ayar")) return "⚙️";
-    if (text.includes("phone") || text.includes("dialer")) return "📞";
-    if (text.includes("camera")) return "📷";
-    return "📱";
-  }
-
-  function renderDrawerApps(list) {
-    const apps = Array.isArray(list) && list.length > 0 ? list : DEFAULT_APPS;
-    state.installedApps = apps;
-    drawerGrid.innerHTML = "";
-    apps.forEach(app => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "app-tile";
-      btn.title = app.name;
-      btn.dataset.pkg = app.pkg;
-      const icon = app.icon || guessAppIcon(app.name, app.pkg);
-      btn.innerHTML = `<span>${icon}</span>${app.name}`;
-      btn.addEventListener("click", () => {
-        drawer.classList.remove("open");
-        launchAndroid(app.pkg);
-      });
-      drawerGrid.appendChild(btn);
-    });
-  }
-
-  window.onInstalledAppsLoaded = function(jsonOrArray) {
-    let parsed = jsonOrArray;
-    if (typeof jsonOrArray === "string") {
-      try { parsed = JSON.parse(jsonOrArray); } catch (_) { return; }
-    }
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      renderDrawerApps(parsed);
-    }
-  };
-
-  function requestInstalledApps() {
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.getInstalledApps === "function") {
-      try {
-        const res = window.AndroidLauncher.getInstalledApps();
-        if (typeof res === "string" && res.trim().startsWith("[")) {
-          window.onInstalledAppsLoaded(res);
-          return;
-        }
-      } catch (_) {}
-    }
-    renderDrawerApps(state.installedApps.length ? state.installedApps : DEFAULT_APPS);
-  }
-
-  function toggleOriginalCarMenu() {
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.toggleOriginalMenu === "function") {
-      window.AndroidLauncher.toggleOriginalMenu();
-    } else if (window.AndroidLauncher && typeof window.AndroidLauncher.openOriginalMenu === "function") {
-      window.AndroidLauncher.openOriginalMenu();
-    }
-  }
-
-  function updateClock() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
-    const timeStr = `${hh}:${mm}`;
-    document.getElementById("clockTime").textContent = timeStr;
-    document.getElementById("centerClockVal").textContent = timeStr;
-    const months = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
-    document.getElementById("clockDate").textContent = `${now.getDate()} ${months[now.getMonth()]}`;
-  }
-
-  function stepAngle(delta) {
-    state.autoSpin = false;
-    syncMediaAnd3d();
-    state.angleY += delta;
-    boxEl.style.transform = `rotateY(${state.angleY}deg) rotateX(0deg) scale(1)`;
-  }
-
-  function toggleAutoSpin() {
-    state.autoSpin = !state.autoSpin;
-    state.angleY = 0;
-    syncMediaAnd3d();
-  }
-
-  function renderMediaUI() {
-    const meta = SOURCE_META[state.source] || SOURCE_META.BLUETOOTH;
-    document.getElementById("mediaSourceLabel").textContent = state.source;
-    document.getElementById("trackTitle").textContent = meta.title;
-    document.getElementById("trackArtist").textContent = state.playing
-      ? `${meta.artist} • Oynatılıyor`
-      : `${meta.artist} • Hazır`;
-    document.getElementById("albumArt").textContent = meta.art;
-    document.getElementById("btnPlay").textContent = state.playing ? "⏸" : "▶";
-  }
-
-  function sendNativeMedia(cmd) {
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.mediaControl === "function") {
-      window.AndroidLauncher.mediaControl(cmd);
-    }
-  }
-
-  function nextTrack() {
-    state.playing = true;
-    renderMediaUI();
-    sendNativeMedia("NEXT");
-  }
-
-  function prevTrack() {
-    state.playing = true;
-    renderMediaUI();
-    sendNativeMedia("PREV");
-  }
-
-  function togglePlay() {
-    state.playing = !state.playing;
-    renderMediaUI();
-    sendNativeMedia(state.playing ? "PLAY" : "PAUSE");
-  }
-
-  function selectSource(src, openAppIfApplicable = true) {
-    const upper = String(src || "BLUETOOTH").toUpperCase();
-    const idx = sources.indexOf(upper);
-    if (idx >= 0) {
-      sourceIndex = idx;
-      state.source = sources[sourceIndex];
-    }
-    document.querySelectorAll(".source-tab").forEach(t => {
-      t.classList.toggle("active", t.dataset.src === state.source);
-    });
-    renderMediaUI();
-
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.selectMediaSource === "function") {
-      window.AndroidLauncher.selectMediaSource(state.source);
+    function openOriginalMenu() {
+      if (window.AndroidLauncher && window.AndroidLauncher.toggleOriginalMenu) {
+        window.AndroidLauncher.toggleOriginalMenu();
+      }
     }
 
-    if (!openAppIfApplicable) return;
-    if (state.source === "YOUTUBE") {
-      launchAndroid("com.google.android.youtube");
-    } else if (state.source === "SPOTIFY") {
-      launchAndroid("com.spotify.music");
+    function toggleSpin() {
+      const el = document.getElementById("carStatusText");
+      el.textContent = el.textContent.includes("Dönüş") ? "LCI Touring • Hazır" : "3D Görünüm Aktif";
     }
-  }
 
-  function cycleSource() {
-    sourceIndex = (sourceIndex + 1) % sources.length;
-    selectSource(sources[sourceIndex], false);
-  }
-
-  function launchAndroid(pkg) {
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.openPackage === "function") {
-      window.AndroidLauncher.openPackage(pkg);
+    function toggleBrake() {
+      const btn = document.getElementById("brakeBtn");
+      btn.classList.toggle("active");
     }
-  }
 
-  function launchMapsGo() {
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.openMapsGo === "function") {
-      window.AndroidLauncher.openMapsGo();
-    } else {
-      launchAndroid("com.google.android.apps.mapslite");
+    function toggleReverse() {
+      reverseActive = !reverseActive;
+      const el = document.getElementById("carStatusText");
+      el.textContent = reverseActive ? "Geri Vites / PDC Aktif" : "LCI Touring • Hazır";
+      if (window.AndroidLauncher && window.AndroidLauncher.onReverseViewChanged) {
+        window.AndroidLauncher.onReverseViewChanged(reverseActive);
+      }
+      if (reverseActive && window.AndroidLauncher && window.AndroidLauncher.openReverseCamera) {
+        window.AndroidLauncher.openReverseCamera();
+      }
     }
-  }
 
-  function handleControlAction(action) {
-    switch (action) {
-      case "LEFT":
-      case "STEER_LEFT":
-        stepAngle(-25);
-        break;
-      case "RIGHT":
-      case "STEER_RIGHT":
-        stepAngle(25);
-        break;
-      case "UP":
-        prevTrack();
-        break;
-      case "DOWN":
-        nextTrack();
-        break;
-      case "ENTER":
-      case "SELECT":
-      case "TOGGLE_3D":
-        if (state.reverseOpen) {
-          setReverseOpen(false, true);
-        } else if (drawer.classList.contains("open")) {
-          launchMapsGo();
+    function selectSource(source) {
+      currentSource = source;
+      document.getElementById("activeSourceBadge").textContent = source;
+
+      document.querySelectorAll(".src-btn").forEach((b) => b.classList.remove("active"));
+      const activeBtn = document.getElementById(`src-${source}`);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const usbListEl = document.getElementById("usbList");
+      if (source === "USB") {
+        usbListEl.classList.add("visible");
+        loadUsbTracks();
+      } else {
+        usbListEl.classList.remove("visible");
+      }
+
+      if (source === "BLUETOOTH") {
+        document.getElementById("trackTitle").textContent = "Bluetooth Ses";
+        document.getElementById("trackSub").textContent = "Telefon / Cihaz Bağlantısı • Hazır";
+      } else if (source === "YOUTUBE") {
+        document.getElementById("trackTitle").textContent = "YouTube";
+        document.getElementById("trackSub").textContent = "YouTube Başlatılıyor...";
+      } else if (source === "RADYO") {
+        document.getElementById("trackTitle").textContent = "Radyo";
+        document.getElementById("trackSub").textContent = "FM / Radyo Kaynağı";
+      } else if (source === "USB") {
+        document.getElementById("trackTitle").textContent = "USB Medya";
+        document.getElementById("trackSub").textContent = "Ses dosyaları taranıyor...";
+      }
+
+      if (window.AndroidLauncher && window.AndroidLauncher.selectMediaSource) {
+        window.AndroidLauncher.selectMediaSource(source);
+      }
+    }
+
+    function sendMedia(cmd) {
+      if ((cmd === "NEXT" || cmd === "PREV") && currentSource === "USB" && usbTracks.length > 0) {
+        if (cmd === "NEXT") {
+          currentUsbIndex = (currentUsbIndex + 1) % usbTracks.length;
         } else {
-          toggleAutoSpin();
+          currentUsbIndex = (currentUsbIndex - 1 + usbTracks.length) % usbTracks.length;
         }
-        break;
-      case "BACK":
-      case "ESCAPE":
-        if (state.reverseOpen) {
-          setReverseOpen(false, true);
-        } else if (drawer.classList.contains("open")) {
-          drawer.classList.remove("open");
+        playUsbAtIndex(currentUsbIndex);
+        return;
+      }
+
+      if (window.AndroidLauncher && window.AndroidLauncher.mediaControl) {
+        window.AndroidLauncher.mediaControl(cmd);
+      }
+    }
+
+    function renderUsbTracks(tracks) {
+      usbTracks = Array.isArray(tracks) ? tracks : [];
+      const listEl = document.getElementById("usbList");
+      listEl.innerHTML = "";
+
+      if (usbTracks.length === 0) {
+        if (currentSource === "USB") {
+          document.getElementById("trackSub").textContent = "Ses dosyası bulunamadı";
         }
-        break;
-      case "REVERSE":
-      case "REVERSE_GEAR":
-      case "CAMERA":
-      case "PDC":
-        setReverseOpen(!state.reverseOpen, true);
-        break;
-      case "NEXT":
-      case "MEDIA_NEXT":
-        nextTrack();
-        break;
-      case "PREV":
-      case "PREVIOUS":
-      case "MEDIA_PREV":
-      case "MEDIA_PREVIOUS":
-        prevTrack();
-        break;
-      case "PLAY_PAUSE":
-      case "PLAY":
-      case "PAUSE":
-      case "MEDIA_PLAY_PAUSE":
-        togglePlay();
-        break;
-      case "MODE":
-      case "SOURCE":
-        cycleSource();
-        break;
-      case "NAV":
-      case "MAPS":
-        launchMapsGo();
-        break;
-      case "APPS":
-        requestInstalledApps();
-        drawer.classList.toggle("open");
-        break;
-      case "MENU_LONG":
-      case "APPS_LONG":
-      case "LONG_PRESS":
-      case "TOGGLE_ORIGINAL_MENU":
-        toggleOriginalCarMenu();
-        break;
-      case "MUTE":
-        state.muted = !state.muted;
-        vidEl.muted = true;
-        sendNativeMedia("MUTE");
-        break;
+        return;
+      }
+
+      if (currentSource === "USB") {
+        document.getElementById("trackSub").textContent = `${usbTracks.length} şarkı bulundu`;
+      }
+
+      usbTracks.forEach((track, idx) => {
+        const item = document.createElement("button");
+        item.className = "usb-item" + (idx === currentUsbIndex ? " playing" : "");
+        item.textContent = `${track.title} (${track.folder || "USB"})`;
+        item.onclick = () => playUsbAtIndex(idx);
+        listEl.appendChild(item);
+      });
     }
-  }
 
-  window.onCarKeyEvent = function(codeOrName) {
-    if (codeOrName === undefined || codeOrName === null) return;
-    const raw = String(codeOrName).trim().toUpperCase();
-    const numericMap = {
-      "19": "UP",
-      "20": "DOWN",
-      "21": "LEFT",
-      "22": "RIGHT",
-      "23": "ENTER",
-      "66": "ENTER",
-      "4": "BACK",
-      "85": "PLAY_PAUSE",
-      "87": "NEXT",
-      "88": "PREV",
-      "126": "PLAY",
-      "127": "PAUSE",
-      "91": "MUTE"
-    };
-    const mapped = numericMap[raw] || raw.replace(/^KEYCODE_/, "");
-    handleControlAction(mapped);
-  };
+    function playUsbAtIndex(index) {
+      if (!usbTracks[index]) return;
+      currentUsbIndex = index;
+      const track = usbTracks[index];
+      document.getElementById("trackTitle").textContent = track.title;
+      document.getElementById("trackSub").textContent = `USB • ${track.folder || "Klasör"}`;
+      renderUsbTracks(usbTracks);
 
-  window.handleSteeringKey = window.onCarKeyEvent;
-
-  window.addEventListener("keydown", (e) => {
-    const keyMap = {
-      ArrowLeft: "LEFT",
-      ArrowRight: "RIGHT",
-      ArrowUp: "UP",
-      ArrowDown: "DOWN",
-      Enter: "ENTER",
-      Escape: "ESCAPE",
-      Backspace: "BACK",
-      MediaTrackNext: "NEXT",
-      MediaTrackPrevious: "PREV",
-      MediaPlayPause: "PLAY_PAUSE",
-      MediaStop: "PLAY_PAUSE"
-    };
-    const action = keyMap[e.key] || keyMap[e.code];
-    if (action) {
-      e.preventDefault();
-      handleControlAction(action);
+      if (window.AndroidLauncher && window.AndroidLauncher.playUsbTrack) {
+        window.AndroidLauncher.playUsbTrack(track.path);
+      }
     }
-  });
 
-  if ("mediaSession" in navigator) {
-    try {
-      navigator.mediaSession.setActionHandler("previoustrack", () => prevTrack());
-      navigator.mediaSession.setActionHandler("nexttrack", () => nextTrack());
-      navigator.mediaSession.setActionHandler("play", () => { state.playing = true; renderMediaUI(); });
-      navigator.mediaSession.setActionHandler("pause", () => { state.playing = false; renderMediaUI(); });
-    } catch (_) {}
-  }
-
-  document.getElementById("doorSummaryBadge").addEventListener("click", () => {
-    state.car.doorsOpen = !state.car.doorsOpen;
-    if (!state.car.doorsOpen) {
-      state.car.doors = { fl: false, fr: false, rl: false, rr: false, trunk: false };
+    function loadUsbTracks() {
+      if (window.AndroidLauncher && window.AndroidLauncher.getUsbTracks) {
+        try {
+          const raw = window.AndroidLauncher.getUsbTracks();
+          renderUsbTracks(JSON.parse(raw));
+        } catch (e) {
+          renderUsbTracks([]);
+        }
+      }
     }
-    renderCarStatus();
-  });
 
-  document.getElementById("beltBadge").addEventListener("click", () => {
-    state.car.seatbelt = !state.car.seatbelt;
-    renderCarStatus();
-  });
-
-  document.getElementById("brakeBadge").addEventListener("click", () => {
-    state.car.handbrake = !state.car.handbrake;
-    renderCarStatus();
-  });
-
-  document.getElementById("lightsBadge").addEventListener("click", () => {
-    const idx = LIGHT_MODES.indexOf(state.car.lightsMode);
-    state.car.lightsMode = LIGHT_MODES[(idx + 1) % LIGHT_MODES.length];
-    renderCarStatus();
-  });
-
-  document.getElementById("btnToggleReverse").addEventListener("click", () => {
-    setReverseOpen(!state.reverseOpen, true);
-  });
-
-  document.getElementById("btnCloseReverse").addEventListener("click", () => {
-    setReverseOpen(false, true);
-  });
-
-  document.getElementById("btnOpenNativeCam").addEventListener("click", () => {
-    if (window.AndroidLauncher && typeof window.AndroidLauncher.openReverseCamera === "function") {
-      window.AndroidLauncher.openReverseCamera();
-    }
-  });
-
-  const pdcSamples = [
-    { fl: 120, fc: 140, fr: 125, rl: 95, rc: 68, rr: 110 },
-    { fl: 90, fc: 110, fr: 85, rl: 42, rc: 28, rr: 54 },
-    { fl: 150, fc: 150, fr: 150, rl: 135, rc: 140, rr: 130 }
-  ];
-  let pdcSampleIdx = 0;
-
-  document.getElementById("btnSimPdc").addEventListener("click", () => {
-    pdcSampleIdx = (pdcSampleIdx + 1) % pdcSamples.length;
-    state.car.pdc = { ...pdcSamples[pdcSampleIdx] };
-    renderPdc();
-  });
-
-  function cycleTestTemp() {
-    const steps = [90, 107, 116];
-    const nextIdx = (steps.indexOf(state.car.coolantTemp) + 1) % steps.length;
-    state.car.coolantTemp = steps[nextIdx];
-    renderCarStatus();
-  }
-
-  const testWeatherSteps = [
-    { temp: 4, cond: "" },
-    { temp: 6, cond: "rain" },
-    { temp: -1, cond: "snow" },
-    { temp: 16, cond: "clear" }
-  ];
-  let testWeatherIdx = 0;
-
-  function cycleTestWeather() {
-    testWeatherIdx = (testWeatherIdx + 1) % testWeatherSteps.length;
-    state.car.ambientTemp = testWeatherSteps[testWeatherIdx].temp;
-    state.car.weatherCondition = testWeatherSteps[testWeatherIdx].cond;
-    renderCarStatus();
-  }
-
-  document.getElementById("tempNumBox").addEventListener("click", cycleTestTemp);
-  document.getElementById("navWeatherChip").addEventListener("click", cycleTestWeather);
-
-  document.getElementById("btnTurnLeft").addEventListener("click", () => stepAngle(-25));
-  document.getElementById("btnTurnRight").addEventListener("click", () => stepAngle(25));
-  document.getElementById("btnAutoSpin").addEventListener("click", toggleAutoSpin);
-
-  document.getElementById("btnPlay").addEventListener("click", togglePlay);
-  document.getElementById("btnPrev").addEventListener("click", prevTrack);
-  document.getElementById("btnNext").addEventListener("click", nextTrack);
-
-  document.querySelectorAll(".source-tab").forEach(tab => {
-    tab.addEventListener("click", () => selectSource(tab.dataset.src, true));
-  });
-
-  const btnDockApps = document.getElementById("btnDockApps");
-  let appsLongTimer = null;
-  let appsLongTriggered = false;
-
-  function startAppsPress() {
-    appsLongTriggered = false;
-    clearTimeout(appsLongTimer);
-    appsLongTimer = setTimeout(() => {
-      appsLongTriggered = true;
-      toggleOriginalCarMenu();
-    }, 600);
-  }
-
-  function endAppsPress(shouldOpenDrawer) {
-    clearTimeout(appsLongTimer);
-    if (!appsLongTriggered && shouldOpenDrawer) {
-      requestInstalledApps();
+    function openAppsDrawer() {
+      const drawer = document.getElementById("appsDrawer");
       drawer.classList.add("open");
+      renderInstalledApps();
     }
-  }
 
-  btnDockApps.addEventListener("pointerdown", startAppsPress);
-  btnDockApps.addEventListener("pointerup", () => endAppsPress(true));
-  btnDockApps.addEventListener("pointercancel", () => endAppsPress(false));
-  btnDockApps.addEventListener("pointerleave", () => clearTimeout(appsLongTimer));
+    function closeAppsDrawer() {
+      document.getElementById("appsDrawer").classList.remove("open");
+    }
 
-  document.getElementById("btnRefreshApps").addEventListener("click", requestInstalledApps);
-  document.getElementById("btnCloseDrawer").addEventListener("click", () => drawer.classList.remove("open"));
+    function renderInstalledApps(appsList) {
+      let apps = appsList;
+      if (!apps && window.AndroidLauncher && window.AndroidLauncher.getInstalledApps) {
+        try {
+          apps = JSON.parse(window.AndroidLauncher.getInstalledApps());
+        } catch (e) {
+          apps = [];
+        }
+      }
+      if (!Array.isArray(apps)) apps = [];
 
-  document.getElementById("btnDockMaps").addEventListener("click", launchMapsGo);
-  document.getElementById("btnDockWaze").addEventListener("click", () => launchAndroid("com.waze"));
-  document.getElementById("btnDockPlayStore").addEventListener("click", () => launchAndroid("com.android.vending"));
-  document.getElementById("btnLaunchMaps").addEventListener("click", launchMapsGo);
-  document.getElementById("btnHomeRoute").addEventListener("click", launchMapsGo);
-  document.getElementById("btnFuelRoute").addEventListener("click", launchMapsGo);
+      const grid = document.getElementById("appsGrid");
+      grid.innerHTML = "";
+      apps.forEach((app) => {
+        const tile = document.createElement("button");
+        tile.className = "app-tile";
+        tile.textContent = app.name;
+        tile.onclick = () => {
+          closeAppsDrawer();
+          openPkg(app.pkg);
+        };
+        grid.appendChild(tile);
+      });
+    }
 
-  updateClock();
-  setInterval(updateClock, 15000);
-  syncMediaAnd3d();
-  renderMediaUI();
-  renderCarStatus();
-  renderDrawerApps(DEFAULT_APPS);
-  requestInstalledApps();
-</script>
+    window.onInstalledAppsLoaded = function (jsonStr) {
+      try {
+        renderInstalledApps(JSON.parse(jsonStr));
+      } catch (e) {}
+    };
+
+    window.onUsbTracksLoaded = function (jsonStr) {
+      try {
+        renderUsbTracks(JSON.parse(jsonStr));
+      } catch (e) {}
+    };
+
+    window.onUsbTrackEnded = function () {
+      if (currentSource === "USB" && usbTracks.length > 0) {
+        currentUsbIndex = (currentUsbIndex + 1) % usbTracks.length;
+        playUsbAtIndex(currentUsbIndex);
+      }
+    };
+
+    window.onCarStatusUpdate = function (jsonStr) {
+      try {
+        const data = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
+        if (data.speed !== undefined) document.getElementById("speedVal").textContent = data.speed;
+        if (data.temp !== undefined) document.getElementById("tempVal").textContent = `${data.temp}°C`;
+        if (data.statusText) document.getElementById("carStatusText").textContent = data.statusText;
+      } catch (e) {}
+    };
+
+    window.onLauncherBackPressed = function () {
+      const drawer = document.getElementById("appsDrawer");
+      if (drawer.classList.contains("open")) {
+        closeAppsDrawer();
+      }
+    };
+
+    updateClock();
+    setInterval(updateClock, 15000);
+  </script>
 </body>
 </html>
