@@ -50,7 +50,7 @@
     position: relative;
     z-index: 5;
     display: grid;
-    grid-template-columns: 78px 1.02fr 1.34fr 1.02fr;
+    grid-template-columns: 78px 1.04fr 1.32fr 1.02fr;
     gap: 10px;
     padding: 10px;
     width: 100%;
@@ -148,6 +148,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     font-size: 12px;
     font-weight: 600;
     color: #bfdbfe;
@@ -155,6 +156,22 @@
 
   .cockpit-card .card-header { color: #d1fae5; }
   .media-card .card-header { color: #ffe4e6; }
+
+  .weather-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(8, 25, 58, 0.78);
+    border: 1px solid rgba(125, 211, 252, 0.48);
+    color: #e0f2fe;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    white-space: nowrap;
+  }
 
   .map-canvas {
     position: relative;
@@ -209,47 +226,32 @@
 
   .gauges-row {
     display: grid;
-    grid-template-columns: 1fr auto 1fr auto auto;
+    grid-template-columns: 1.15fr auto 0.95fr;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   .gauge-box {
     background: rgba(7, 11, 20, 0.65);
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 14px;
-    padding: 7px 5px;
+    padding: 8px 8px;
     text-align: center;
   }
 
   .gauge-val {
-    font-size: 22px;
+    font-size: 25px;
     font-weight: 800;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
 
-  .gauge-unit { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
-
-  .rpm-bar-wrap {
-    height: 5px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 5px;
-  }
-
-  .rpm-bar-fill {
-    height: 100%;
-    width: 15%;
-    background: linear-gradient(90deg, #38bdf8, #3b82f6, #f59e0b, #ef4444);
-    transition: width 0.12s linear;
-  }
+  .gauge-unit { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
 
   .center-clock-box {
-    min-width: 58px;
-    height: 54px;
-    padding: 0 6px;
+    min-width: 68px;
+    height: 56px;
+    padding: 0 8px;
     border-radius: 13px;
     background: rgba(16, 185, 129, 0.22);
     border: 1px solid rgba(110, 231, 183, 0.42);
@@ -259,13 +261,12 @@
     justify-content: center;
   }
 
-  .center-clock-label { font-size: 8.5px; color: #d1fae5; letter-spacing: 0.4px; }
-  .center-clock-val { font-size: 15px; font-weight: 800; color: #a7f3d0; font-variant-numeric: tabular-nums; }
+  .center-clock-label { font-size: 9px; color: #d1fae5; letter-spacing: 0.4px; }
+  .center-clock-val { font-size: 16px; font-weight: 800; color: #a7f3d0; font-variant-numeric: tabular-nums; }
 
   .temp-card {
-    min-width: 68px;
-    height: 54px;
-    padding: 0 7px;
+    height: 56px;
+    padding: 0 8px;
     border-radius: 13px;
     display: flex;
     flex-direction: column;
@@ -290,36 +291,28 @@
     border-color: rgba(248, 113, 113, 0.92);
   }
 
-  .temp-card.outside-card {
-    background: rgba(10, 32, 56, 0.75);
-    border: 1px solid rgba(56, 189, 248, 0.48);
-  }
-
   .temp-card-top {
     display: flex;
     align-items: center;
-    gap: 2px;
-    font-size: 7.5px;
+    gap: 3px;
+    font-size: 8px;
     font-weight: 800;
-    letter-spacing: 0.25px;
+    letter-spacing: 0.3px;
     line-height: 1;
+    color: #fdba74;
   }
 
-  .engine-card .temp-card-top { color: #fdba74; }
-  .outside-card .temp-card-top { color: #7dd3fc; }
-
   .temp-card-val {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
     line-height: 1.15;
     margin-top: 2px;
     font-variant-numeric: tabular-nums;
+    color: #86efac;
   }
 
-  .engine-card .temp-card-val { color: #86efac; }
-  .engine-card.warm .temp-card-val { color: #fde047; }
-  .engine-card.hot .temp-card-val { color: #fca5a5; }
-  .outside-card .temp-card-val { color: #bae6fd; }
+  .temp-card.engine-card.warm .temp-card-val { color: #fde047; }
+  .temp-card.engine-card.hot .temp-card-val { color: #fca5a5; }
 
   .car-visual-stage {
     position: relative;
@@ -629,7 +622,7 @@
 <div class="launcher-shell">
   <aside class="card dock">
     <div class="clock-box">
-      <div class="clock-time" id="clockTime">22:04</div>
+      <div class="clock-time" id="clockTime">22:06</div>
       <div class="clock-date" id="clockDate">12 Ara</div>
     </div>
 
@@ -658,6 +651,10 @@
   <section class="card nav-card">
     <div class="card-header">
       <span>Google Maps Go</span>
+      <button class="weather-chip" id="navWeatherChip" type="button" title="Araç Dış Hava Durumu">
+        <span id="weatherIcon">❄️</span>
+        <span id="weatherText">Ayaz • +4°C</span>
+      </button>
     </div>
 
     <div class="map-canvas" id="mapCanvas">
@@ -690,25 +687,12 @@
 
       <div class="center-clock-box">
         <div class="center-clock-label">SAAT</div>
-        <div class="center-clock-val" id="centerClockVal">22:04</div>
-      </div>
-
-      <div class="gauge-box">
-        <div class="gauge-val" id="rpmVal">820</div>
-        <div class="gauge-unit">D/DK (530d)</div>
-        <div class="rpm-bar-wrap">
-          <div class="rpm-bar-fill" id="rpmBar"></div>
-        </div>
+        <div class="center-clock-val" id="centerClockVal">22:06</div>
       </div>
 
       <div class="temp-card engine-card" id="tempNumBox" title="Motor Soğutma Suyu Harareti">
         <div class="temp-card-top"><span>🌡️</span><span>HARARET</span></div>
         <div class="temp-card-val" id="tempNumVal">90°C</div>
-      </div>
-
-      <div class="temp-card outside-card" id="ambientNumBox" title="Araç Dışı Ortam Sıcaklığı">
-        <div class="temp-card-top"><span id="ambientIcon">❄️</span><span>DIŞ HAVA</span></div>
-        <div class="temp-card-val" id="ambientNumVal">4°C</div>
       </div>
     </div>
 
@@ -806,8 +790,8 @@
       lightsMode: "OFF",
       coolantTemp: 90,
       ambientTemp: 4,
-      speedKmh: 0,
-      rpm: 820
+      weatherCondition: "",
+      speedKmh: 0
     }
   };
 
@@ -859,6 +843,29 @@
     imgEl.style.display = "block";
   });
 
+  function resolveWeatherDisplay(rawCondition, ambTemp) {
+    const cond = String(rawCondition || "").trim().toLowerCase();
+    if (cond.includes("rain") || cond.includes("yağmur") || cond.includes("regen")) {
+      return { icon: "🌧️", label: "Yağmurlu" };
+    }
+    if (cond.includes("snow") || cond.includes("kar") || cond.includes("schnee")) {
+      return { icon: "❄️", label: "Karlı" };
+    }
+    if (cond.includes("fog") || cond.includes("sis") || cond.includes("nebel")) {
+      return { icon: "🌫️", label: "Sisli" };
+    }
+    if (cond.includes("cloud") || cond.includes("bulut") || cond.includes("bewölkt")) {
+      return { icon: "☁️", label: "Bulutlu" };
+    }
+    if (cond.includes("clear") || cond.includes("sun") || cond.includes("açık") || cond.includes("güneş")) {
+      return { icon: ambTemp <= 4 ? "🌤️" : "☀️", label: ambTemp <= 4 ? "Açık" : "Güneşli" };
+    }
+    if (ambTemp <= 0) return { icon: "❄️", label: "Don / Buz" };
+    if (ambTemp <= 5) return { icon: "❄️", label: "Soğuk" };
+    if (ambTemp >= 22) return { icon: "☀️", label: "Sıcak" };
+    return { icon: "🌤️", label: "Ilıman" };
+  }
+
   function renderCarStatus() {
     const c = state.car;
     const doorBtn = document.getElementById("doorSummaryBadge");
@@ -867,8 +874,8 @@
     const lightsBtn = document.getElementById("lightsBadge");
     const tempBox = document.getElementById("tempNumBox");
     const tempNumEl = document.getElementById("tempNumVal");
-    const ambientNumEl = document.getElementById("ambientNumVal");
-    const ambientIconEl = document.getElementById("ambientIcon");
+    const weatherIconEl = document.getElementById("weatherIcon");
+    const weatherTextEl = document.getElementById("weatherText");
     const stage = document.getElementById("carStage");
 
     const openDoors = Object.entries(c.doors || {})
@@ -903,8 +910,10 @@
     const ambVal = Math.max(-50, Math.min(70, Number(c.ambientTemp)));
     const safeAmb = Number.isFinite(ambVal) ? Math.round(ambVal) : 4;
     c.ambientTemp = safeAmb;
-    ambientNumEl.textContent = `${safeAmb > 0 ? "+" : ""}${safeAmb}°C`;
-    ambientIconEl.textContent = safeAmb <= 4 ? "❄️" : (safeAmb >= 22 ? "☀️" : "🌤️");
+    const wInfo = resolveWeatherDisplay(c.weatherCondition, safeAmb);
+    const signStr = safeAmb > 0 ? "+" : "";
+    weatherIconEl.textContent = wInfo.icon;
+    weatherTextEl.textContent = `${wInfo.label} • ${signStr}${safeAmb}°C`;
 
     stage.classList.remove("lights-park", "lights-low", "lights-high", "door-alert");
     if (mode === "PARK") stage.classList.add("lights-park");
@@ -913,10 +922,7 @@
     if (isDoorOpen || !c.seatbelt || safeTemp >= 113) stage.classList.add("door-alert");
 
     const speedVal = Math.max(0, Math.min(300, Number(c.speedKmh) || 0));
-    const rpmVal = Math.max(0, Math.min(7000, Number(c.rpm) || 0));
     document.getElementById("speedVal").textContent = String(Math.round(speedVal));
-    document.getElementById("rpmVal").textContent = String(Math.round(rpmVal));
-    document.getElementById("rpmBar").style.width = `${Math.min(100, Math.max(4, (rpmVal / 5000) * 100))}%`;
   }
 
   window.onCarStatusUpdate = function(payload) {
@@ -949,11 +955,12 @@
       const parsedAmb = Number(rawAmbient);
       if (Number.isFinite(parsedAmb)) state.car.ambientTemp = parsedAmb;
     }
+    const rawWeather = data.weather ?? data.weatherCondition ?? data.outsideWeather ?? data.sky;
+    if (typeof rawWeather === "string") {
+      state.car.weatherCondition = rawWeather;
+    }
     if (typeof data.speedKmh === "number" || typeof data.speed === "number") {
       state.car.speedKmh = Number(data.speedKmh ?? data.speed);
-    }
-    if (typeof data.rpm === "number") {
-      state.car.rpm = Number(data.rpm);
     }
     renderCarStatus();
   };
@@ -1185,15 +1192,23 @@
     renderCarStatus();
   }
 
-  function cycleTestAmbient() {
-    const steps = [4, -2, 18];
-    const nextIdx = (steps.indexOf(state.car.ambientTemp) + 1) % steps.length;
-    state.car.ambientTemp = steps[nextIdx];
+  const testWeatherSteps = [
+    { temp: 4, cond: "" },
+    { temp: 6, cond: "rain" },
+    { temp: -1, cond: "snow" },
+    { temp: 16, cond: "clear" }
+  ];
+  let testWeatherIdx = 0;
+
+  function cycleTestWeather() {
+    testWeatherIdx = (testWeatherIdx + 1) % testWeatherSteps.length;
+    state.car.ambientTemp = testWeatherSteps[testWeatherIdx].temp;
+    state.car.weatherCondition = testWeatherSteps[testWeatherIdx].cond;
     renderCarStatus();
   }
 
   document.getElementById("tempNumBox").addEventListener("click", cycleTestTemp);
-  document.getElementById("ambientNumBox").addEventListener("click", cycleTestAmbient);
+  document.getElementById("navWeatherChip").addEventListener("click", cycleTestWeather);
 
   document.getElementById("btnTurnLeft").addEventListener("click", () => stepAngle(-25));
   document.getElementById("btnTurnRight").addEventListener("click", () => stepAngle(25));
