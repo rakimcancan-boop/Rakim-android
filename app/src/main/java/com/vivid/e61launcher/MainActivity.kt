@@ -1,108 +1,242 @@
 package com.vivid.e61launcher
 
-import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import android.media.AudioManager
 import android.os.Bundle
-import android.view.View
+import android.provider.MediaStore
+import android.view.KeyEvent
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var originalMenuActive = false
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-        hideSystemBars()
-
-        webView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.databaseEnabled = true
-            settings.allowFileAccess = true
-            settings.allowContentAccess = true
-            settings.mediaPlaybackRequiresUserGesture = false
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            settings.cacheMode = WebSettings.LOAD_DEFAULT
-            setBackgroundColor(0xFF060911.toInt())
-            webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
-            addJavascriptInterface(LauncherBridge(), "AndroidLauncher")
-            loadUrl("file:///android_asset/index.html")
-        }
-
-        setContentView(webView)
+        webView = findViewById(R.id.webView)
+        setupWebView()
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            hideSystemBars()
+    private fun setupWebView() {
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         }
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+        webView.addJavascriptInterface(LauncherBridge(), "AndroidLauncher")
     }
 
-    private fun hideSystemBars() {
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+    override fun onResume() {
+        super.onResume()
+        originalMenuActive = false
+        pushInstalledAppsToWeb()
+    }
+
+    fun pushCarStatusToWeb(json: JSONObject) {
+        val safePayload = JSONObject.quote(json.toString())
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.onCarStatusUpdate && window.onCarStatusUpdate($safePayload);",
+                null
             )
-    }
-
-    @Deprecated("Use back navigation handling")
-    override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
         }
     }
 
-    override fun onDestroy() {
-        if (::webView.isInitialized) {
-            webView.stopLoading()
-            webView.destroy()
+    fun pushInstalledAppsToWeb() {
+        val jsonArrayStr = buildInstalledAppsJson()
+        val safePayload = JSONObject.quote(jsonArrayStr)
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.onInstalledAppsLoaded && window.onInstalledAppsLoaded($safePayload);",
+                null
+            )
         }
-        super.onDestroy()
+    }
+
+    private fun buildInstalledAppsJson(): String {
+        val pm = packageManager
+        val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+        val resolveInfos = pm.queryIntentActivities(mainIntent, 0)
+        val array = JSONArray()
+
+        for (info in resolveInfos) {
+            val pkgName = info.activityInfo?.packageName ?: continue
+            if (pkgName == packageName) continue
+            val label = info.loadLabel(pm)?.toString()?.trim().orEmpty()
+            if (label.isEmpty()) continue
+
+            val obj = JSONObject().apply {
+                put("name", label)
+                put("pkg", pkgName)
+            }
+            array.put(obj)
+        }
+        return array.toString()
+    }
+
+    private fun launchAppByPackage(pkg: String): Boolean {
+        if (pkg.isBlank()) return false
+        return try {
+            val intent = packageManager.getLaunchIntentForPackage(pkg.trim()) ?: return false
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openOriginalCarMenuInternal() {
+        val originalCandidates = listOf(
+            "com.microntek.carservice",
+            "com.syu.car",
+            "com.car.settings",
+            "com.bmw.idrive"
+        )
+        for (pkg in originalCandidates) {
+            if (launchAppByPackage(pkg)) {
+                originalMenuActive = true
+                return
+            }
+        }
+
+        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(homeIntent)
+        originalMenuActive = true
+    }
+
+    private fun bringLauncherToFront() {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+            )
+        }
+        startActivity(intent)
+        originalMenuActive = false
+    }
+
+    private fun dispatchMediaKey(audioManager: AudioManager, keyCode: Int) {
+        audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
     }
 
     inner class LauncherBridge {
+
         @JavascriptInterface
-        fun openPackage(packageName: String) {
+        fun getInstalledApps(): String {
+            return buildInstalledAppsJson()
+        }
+
+        @JavascriptInterface
+        fun openPackage(pkg: String) {
             runOnUiThread {
-                val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
-                if (launchIntent != null) {
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(launchIntent)
-                } else {
-                    try {
-                        val uri = Uri.parse("market://details?id=$packageName")
-                        val storeIntent = Intent(Intent.ACTION_VIEW, uri).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        startActivity(storeIntent)
-                    } catch (_: Exception) {
-                        val webUri = Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
-                        startActivity(Intent(Intent.ACTION_VIEW, webUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                launchAppByPackage(pkg)
+            }
+        }
+
+        @JavascriptInterface
+        fun openMapsGo() {
+            runOnUiThread {
+                if (!launchAppByPackage("com.google.android.apps.mapslite")) {
+                    launchAppByPackage("com.google.android.apps.maps")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun mediaControl(command: String) {
+            runOnUiThread {
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                when (command.trim().uppercase()) {
+                    "PLAY" -> dispatchMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PLAY)
+                    "PAUSE" -> dispatchMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PAUSE)
+                    "PLAY_PAUSE" -> dispatchMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+                    "NEXT" -> dispatchMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_NEXT)
+                    "PREV" -> dispatchMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+                    "MUTE" -> audioManager.adjustStreamVolume(
+                        AudioManager.STREAM_MUSIC,
+                        AudioManager.ADJUST_TOGGLE_MUTE,
+                        0
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun selectMediaSource(source: String) {
+            runOnUiThread {
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                when (source.trim().uppercase()) {
+                    "BLUETOOTH", "USB", "RADYO" -> {
+                        @Suppress("DEPRECATION")
+                        audioManager.requestAudioFocus(
+                            null,
+                            AudioManager.STREAM_MUSIC,
+                            AudioManager.AUDIOFOCUS_GAIN
+                        )
                     }
                 }
             }
         }
 
         @JavascriptInterface
-        fun openMapsGo() {
-            openPackage("com.google.android.apps.mapslite")
+        fun toggleOriginalMenu() {
+            runOnUiThread {
+                if (originalMenuActive) {
+                    bringLauncherToFront()
+                } else {
+                    openOriginalCarMenuInternal()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openOriginalMenu() {
+            runOnUiThread {
+                openOriginalCarMenuInternal()
+            }
+        }
+
+        @JavascriptInterface
+        fun onReverseViewChanged(active: Boolean) {
+            runOnUiThread {
+                // Harici AV/kamera kanalını açıp kapatmak istersen burayı bağlayabilirsin
+            }
+        }
+
+        @JavascriptInterface
+        fun openReverseCamera() {
+            runOnUiThread {
+                val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (intent.resolveActivity(packageManager) != null) {
+                    startActivity(intent)
+                }
+            }
         }
     }
 }
