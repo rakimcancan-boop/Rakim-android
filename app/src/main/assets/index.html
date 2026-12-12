@@ -123,12 +123,17 @@
     padding: 12px;
   }
 
+  /* Leopar deseni sadece harita kartının dış gövdesinde */
   .nav-card {
-    background:
-      radial-gradient(circle at 15% 15%, rgba(251, 191, 36, 0.24), transparent 55%),
-      radial-gradient(circle at 85% 85%, rgba(120, 53, 15, 0.55), transparent 60%),
-      linear-gradient(160deg, rgba(69, 39, 14, 0.88), rgba(28, 15, 7, 0.94));
-    border-color: rgba(251, 191, 36, 0.42);
+    background-color: #3a200d;
+    background-image:
+      radial-gradient(ellipse 10px 6px at 14% 12%, #140a04 42%, #b86c26 44%, #b86c26 66%, transparent 68%),
+      radial-gradient(ellipse 12px 7px at 84% 16%, #140a04 40%, #c6792e 43%, #c6792e 68%, transparent 70%),
+      radial-gradient(ellipse 11px 7px at 12% 88%, #140a04 42%, #ad621f 45%, #ad621f 68%, transparent 70%),
+      radial-gradient(ellipse 12px 7px at 86% 90%, #140a04 40%, #c4772c 43%, #c4772c 67%, transparent 69%),
+      linear-gradient(160deg, rgba(84, 48, 17, 0.78), rgba(32, 17, 8, 0.88));
+    background-size: 96px 96px, 96px 96px, 96px 96px, 96px 96px, 100% 100%;
+    border-color: rgba(251, 191, 36, 0.44);
   }
 
   .cockpit-card {
@@ -154,59 +159,41 @@
   .media-card .card-header { color: #ffe4e6; }
 
   .badge-lite {
-    background: rgba(245, 158, 11, 0.22);
-    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(245, 158, 11, 0.24);
+    border: 1px solid rgba(251, 191, 36, 0.48);
     color: #fde68a;
     padding: 2px 7px;
     border-radius: 999px;
     font-size: 10px;
   }
 
+  /* Harita penceresinin içi temiz harita görünümünde kalır */
   .map-canvas {
     position: relative;
     flex: 1;
     margin: 10px 0;
     border-radius: 14px;
-    background-color: #3a200d;
-    background-image:
-      radial-gradient(ellipse 11px 7px at 18% 22%, #140a04 42%, #b46924 44%, #b46924 66%, transparent 68%),
-      radial-gradient(ellipse 13px 8px at 46% 16%, #140a04 40%, #c4772c 43%, #c4772c 68%, transparent 70%),
-      radial-gradient(ellipse 10px 8px at 76% 28%, #140a04 45%, #a85e1d 48%, #a85e1d 68%, transparent 70%),
-      radial-gradient(ellipse 14px 8px at 28% 54%, #140a04 41%, #c87b30 44%, #c87b30 69%, transparent 71%),
-      radial-gradient(ellipse 12px 7px at 64% 58%, #140a04 43%, #b56a25 46%, #b56a25 67%, transparent 69%),
-      radial-gradient(ellipse 11px 9px at 86% 68%, #140a04 39%, #c2742a 42%, #c2742a 66%, transparent 68%),
-      radial-gradient(ellipse 13px 7px at 22% 82%, #140a04 42%, #ad621f 45%, #ad621f 68%, transparent 70%),
-      radial-gradient(ellipse 12px 8px at 54% 86%, #140a04 40%, #c6792e 43%, #c6792e 67%, transparent 69%);
-    background-size: 92px 92px;
-    border: 1px solid rgba(251, 191, 36, 0.35);
+    background: linear-gradient(155deg, #0d182b 0%, #09111e 100%);
+    border: 1px solid rgba(251, 191, 36, 0.25);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .leopard-tint {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(155deg, rgba(245, 158, 11, 0.16), rgba(24, 12, 5, 0.58));
-    pointer-events: none;
-  }
-
   .route-pill {
-    position: relative;
-    z-index: 2;
-    align-self: flex-start;
-    margin-top: 10px;
-    width: calc(100% - 20px);
-    background: rgba(24, 13, 6, 0.88);
-    border: 1px solid rgba(251, 191, 36, 0.35);
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    background: rgba(10, 16, 28, 0.88);
+    border: 1px solid rgba(255,255,255,0.12);
     border-radius: 10px;
     padding: 7px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 11px;
-    color: #fef3c7;
   }
 
   .quick-shortcuts {
@@ -227,8 +214,8 @@
   }
 
   .nav-card .short-btn {
-    background: rgba(245, 158, 11, 0.18);
-    border-color: rgba(251, 191, 36, 0.38);
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(251, 191, 36, 0.42);
     color: #fef3c7;
   }
 
@@ -299,68 +286,56 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 8px;
-    perspective: 720px;
+    padding: 6px;
+    perspective: 780px;
     overflow: hidden;
   }
 
   .real-car-3d {
-    width: 92%;
-    max-width: 245px;
-    height: 136px;
-    border-radius: 18px;
+    width: 96%;
+    max-width: 280px;
+    height: 154px;
+    border-radius: 16px;
     position: relative;
     transform-style: preserve-3d;
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background:
-      radial-gradient(ellipse at 50% 82%, rgba(0, 0, 0, 0.78), transparent 72%),
-      linear-gradient(145deg, #1e3a8a 0%, #0f172a 55%, #172554 100%);
-    border: 1px solid rgba(147, 197, 253, 0.32);
-    box-shadow: 0 18px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+    border: 1px solid rgba(147, 197, 253, 0.36);
+    box-shadow: 0 18px 28px rgba(0, 0, 0, 0.7);
+    background: #070d1d;
   }
 
   .real-car-3d.auto-spin {
     transition: none;
-    animation: rock3dCar 6.5s ease-in-out infinite;
+    animation: rock3dE61Photo 7s ease-in-out infinite;
   }
 
-  @keyframes rock3dCar {
-    0% { transform: rotateY(-18deg) rotateX(6deg); }
-    50% { transform: rotateY(18deg) rotateX(-4deg); }
-    100% { transform: rotateY(-18deg) rotateX(6deg); }
+  @keyframes rock3dE61Photo {
+    0% { transform: rotateY(-16deg) rotateX(5deg) scale(1.02); }
+    50% { transform: rotateY(16deg) rotateX(-3deg) scale(1.04); }
+    100% { transform: rotateY(-16deg) rotateX(5deg) scale(1.02); }
+  }
+
+  .real-car-3d img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .car-badge-top {
     position: absolute;
-    top: 8px;
-    left: 10px;
+    top: 7px;
+    left: 8px;
+    z-index: 2;
     font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #93c5fd;
-    background: rgba(15, 23, 42, 0.75);
+    letter-spacing: 0.5px;
+    color: #e0f2fe;
+    background: rgba(6, 14, 34, 0.78);
     padding: 2px 7px;
     border-radius: 999px;
-    border: 1px solid rgba(147, 197, 253, 0.25);
-  }
-
-  .car-photo-emoji {
-    font-size: 56px;
-    line-height: 1;
-    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75)) contrast(1.08);
-    transform: translateZ(20px);
-  }
-
-  .car-ground-line {
-    position: absolute;
-    bottom: 14px;
-    width: 78%;
-    height: 10px;
-    border-radius: 999px;
-    background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.35), transparent 75%);
+    border: 1px solid rgba(125, 211, 252, 0.32);
   }
 
   .spin-controls {
@@ -543,7 +518,7 @@
 <div class="launcher-shell">
   <aside class="card dock">
     <div class="clock-box">
-      <div class="clock-time" id="clockTime">21:11</div>
+      <div class="clock-time" id="clockTime">21:18</div>
       <div class="clock-date" id="clockDate">12 Ara</div>
     </div>
 
@@ -576,10 +551,16 @@
     </div>
 
     <div class="map-canvas" id="mapCanvas">
-      <div class="leopard-tint"></div>
+      <svg width="100%" height="100%" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice">
+        <rect width="320" height="210" fill="#0b1322" />
+        <path d="M 0 55 L 320 55 M 0 135 L 320 135 M 85 0 L 85 210 M 215 0 L 215 210" stroke="rgba(148,163,184,0.14)" stroke-width="6" />
+        <path d="M 20 185 C 95 160, 125 95, 295 35" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" />
+        <circle cx="20" cy="185" r="7" fill="#22d3ee" />
+        <circle cx="295" cy="35" r="7" fill="#10b981" />
+      </svg>
       <div class="route-pill">
         <span>↗ 450 m • Kuzeydoğu</span>
-        <strong style="color:#fde68a;">18 dk • 14.2 km</strong>
+        <strong style="color:#6ee7b7;">18 dk • 14.2 km</strong>
       </div>
     </div>
 
@@ -599,7 +580,7 @@
 
       <div class="center-clock-box">
         <div class="center-clock-label">SAAT</div>
-        <div class="center-clock-val" id="centerClockVal">21:11</div>
+        <div class="center-clock-val" id="centerClockVal">21:18</div>
       </div>
 
       <div class="gauge-box">
@@ -614,8 +595,7 @@
     <div class="car-visual-stage">
       <div class="real-car-3d auto-spin" id="car3dBox">
         <span class="car-badge-top">BMW E61 530d</span>
-        <span class="car-photo-emoji" id="carVisualIcon">🚗</span>
-        <div class="car-ground-line"></div>
+        <img src="e61_3d.jpg" alt="BMW E61" />
       </div>
 
       <div class="spin-controls">
