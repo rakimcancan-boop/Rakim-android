@@ -286,6 +286,27 @@
     padding: 6px 6px 26px;
     perspective: 780px;
     overflow: hidden;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .car-visual-stage.lights-park {
+    border-color: rgba(125, 211, 252, 0.65);
+    box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.18);
+  }
+
+  .car-visual-stage.lights-low {
+    border-color: rgba(125, 211, 252, 0.88);
+    box-shadow: inset 0 0 26px rgba(56, 189, 248, 0.28), 0 0 18px rgba(56, 189, 248, 0.22);
+  }
+
+  .car-visual-stage.lights-high {
+    border-color: rgba(254, 240, 138, 0.95);
+    box-shadow: inset 0 0 32px rgba(253, 224, 71, 0.32), 0 0 22px rgba(253, 224, 71, 0.25);
+  }
+
+  .car-visual-stage.door-alert {
+    border-color: rgba(248, 113, 113, 0.82);
+    box-shadow: inset 0 0 22px rgba(239, 68, 68, 0.25);
   }
 
   .real-car-3d {
@@ -295,7 +316,6 @@
     border-radius: 16px;
     position: relative;
     transform-style: preserve-3d;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     overflow: hidden;
     border: 1px solid rgba(110, 231, 183, 0.42);
     box-shadow: 0 18px 28px rgba(0, 0, 0, 0.7);
@@ -303,15 +323,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transform: rotateY(0deg) rotateX(0deg) scale(1);
   }
 
   .real-car-3d.auto-spin {
-    transition: none;
     animation: rock3dE61Photo 7s ease-in-out infinite;
   }
 
-  .real-car-3d.paused {
+  .real-car-3d.static-photo {
     animation: none !important;
+    transform: rotateY(0deg) rotateX(0deg) scale(1) !important;
   }
 
   @keyframes rock3dE61Photo {
@@ -327,10 +348,6 @@
     object-fit: contain;
     display: block;
     background: #071412;
-  }
-
-  .real-car-3d video.hidden-vid {
-    display: none;
   }
 
   .car-badge-top {
@@ -374,29 +391,63 @@
   }
 
   .status-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
     background: rgba(7, 11, 20, 0.72);
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 11px;
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 5px 6px;
+    font-size: 10px;
   }
 
   .warn-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-weight: 600;
-    font-size: 10px;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 5px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 9px;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .warn-ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
-  .warn-amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .warn-ok {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(110, 231, 183, 0.32);
+    color: #6ee7b7;
+  }
+
+  .warn-amber {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(252, 211, 77, 0.38);
+    color: #fcd34d;
+  }
+
+  .warn-alert {
+    background: rgba(239, 68, 68, 0.24);
+    border-color: rgba(248, 113, 113, 0.48);
+    color: #fca5a5;
+  }
+
+  .warn-light {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: rgba(125, 211, 252, 0.52);
+    color: #bae6fd;
+  }
+
+  .warn-high {
+    background: rgba(250, 204, 21, 0.24);
+    border-color: rgba(254, 240, 138, 0.58);
+    color: #fef08a;
+  }
 
   .source-tabs { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
 
@@ -528,7 +579,7 @@
 <div class="launcher-shell">
   <aside class="card dock">
     <div class="clock-box">
-      <div class="clock-time" id="clockTime">21:50</div>
+      <div class="clock-time" id="clockTime">21:56</div>
       <div class="clock-date" id="clockDate">12 Ara</div>
     </div>
 
@@ -590,7 +641,7 @@
 
       <div class="center-clock-box">
         <div class="center-clock-label">SAAT</div>
-        <div class="center-clock-val" id="centerClockVal">21:50</div>
+        <div class="center-clock-val" id="centerClockVal">21:56</div>
       </div>
 
       <div class="gauge-box">
@@ -602,11 +653,11 @@
       </div>
     </div>
 
-    <div class="car-visual-stage">
+    <div class="car-visual-stage" id="carStage">
       <div class="real-car-3d auto-spin" id="car3dBox">
         <span class="car-badge-top">BMW E61 530d</span>
         <video id="e61Vid" src="e61_spin.mp4" autoplay loop muted playsinline></video>
-        <img id="e61Img" src="1797107164833.jpg" alt="BMW E61" />
+        <img id="e61Img" src="1797107164833.jpg" alt="BMW E61" style="display:none;" />
       </div>
 
       <div class="spin-controls">
@@ -617,9 +668,10 @@
     </div>
 
     <div class="status-strip">
-      <span id="doorSummaryBadge" class="warn-pill warn-ok">Kapılar Kapalı</span>
-      <span id="beltBadge" class="warn-pill warn-ok">Kemer Takılı</span>
-      <span id="brakeBadge" class="warn-pill warn-amber">El Freni</span>
+      <button id="doorSummaryBadge" class="warn-pill warn-ok" type="button" title="Kapı Durumu">Kapılar Kapalı</button>
+      <button id="beltBadge" class="warn-pill warn-ok" type="button" title="Kemer Durumu">Kemer Takılı</button>
+      <button id="brakeBadge" class="warn-pill warn-amber" type="button" title="El Freni Durumu">El Freni</button>
+      <button id="lightsBadge" class="warn-pill warn-ok" type="button" title="Far Durumu">Farlar Kapalı</button>
     </div>
   </section>
 
@@ -673,12 +725,29 @@
 </div>
 
 <script>
+  const LIGHT_MODES = ["OFF", "PARK", "LOW", "HIGH"];
+  const LIGHT_LABELS = {
+    OFF: "Farlar Kapalı",
+    PARK: "Park / Angel",
+    LOW: "Kısa Far",
+    HIGH: "Uzun Far"
+  };
+
   const state = {
     playing: false,
     muted: false,
     trackIndex: 0,
     angleY: 0,
-    autoSpin: true
+    autoSpin: true,
+    car: {
+      doorsOpen: false,
+      doors: { fl: false, fr: false, rl: false, rr: false, trunk: false },
+      seatbelt: true,
+      handbrake: true,
+      lightsMode: "OFF",
+      speedKmh: 0,
+      rpm: 820
+    }
   };
 
   const sources = ["BLUETOOTH", "SPOTIFY", "YOUTUBE", "USB", "RADYO"];
@@ -692,20 +761,115 @@
 
   const vidEl = document.getElementById("e61Vid");
   const imgEl = document.getElementById("e61Img");
+  const boxEl = document.getElementById("car3dBox");
+
+  function syncMediaAnd3d() {
+    const btn = document.getElementById("btnAutoSpin");
+    if (state.autoSpin) {
+      btn.classList.add("active");
+      boxEl.classList.remove("static-photo");
+      boxEl.classList.add("auto-spin");
+      boxEl.style.transform = "";
+      imgEl.style.display = "none";
+      vidEl.style.display = "block";
+      vidEl.play().catch(() => {
+        vidEl.style.display = "none";
+        imgEl.style.display = "block";
+      });
+    } else {
+      btn.classList.remove("active");
+      boxEl.classList.remove("auto-spin");
+      boxEl.classList.add("static-photo");
+      boxEl.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
+      vidEl.pause();
+      vidEl.style.display = "none";
+      imgEl.style.display = "block";
+    }
+  }
 
   vidEl.addEventListener("loadeddata", () => {
-    vidEl.play().then(() => {
-      imgEl.style.display = "none";
-    }).catch(() => {
-      vidEl.classList.add("hidden-vid");
-      imgEl.style.display = "block";
-    });
+    if (state.autoSpin) {
+      syncMediaAnd3d();
+    }
   });
 
   vidEl.addEventListener("error", () => {
-    vidEl.classList.add("hidden-vid");
+    vidEl.style.display = "none";
     imgEl.style.display = "block";
   });
+
+  function renderCarStatus() {
+    const c = state.car;
+    const doorBtn = document.getElementById("doorSummaryBadge");
+    const beltBtn = document.getElementById("beltBadge");
+    const brakeBtn = document.getElementById("brakeBadge");
+    const lightsBtn = document.getElementById("lightsBadge");
+    const stage = document.getElementById("carStage");
+
+    const openDoors = Object.entries(c.doors || {})
+      .filter(([, v]) => Boolean(v))
+      .map(([k]) => ({ fl: "Sol Ön", fr: "Sağ Ön", rl: "Sol Arka", rr: "Sağ Arka", trunk: "Bagaj" }[k] || k));
+
+    const isDoorOpen = Boolean(c.doorsOpen) || openDoors.length > 0;
+    doorBtn.textContent = openDoors.length > 0 ? `${openDoors[0]} Açık` : (isDoorOpen ? "Kapı Açık" : "Kapılar Kapalı");
+    doorBtn.className = `warn-pill ${isDoorOpen ? "warn-alert" : "warn-ok"}`;
+
+    beltBtn.textContent = c.seatbelt ? "Kemer Takılı" : "Kemer Yok";
+    beltBtn.className = `warn-pill ${c.seatbelt ? "warn-ok" : "warn-alert"}`;
+
+    brakeBtn.textContent = c.handbrake ? "El Freni" : "Fren İndik";
+    brakeBtn.className = `warn-pill ${c.handbrake ? "warn-amber" : "warn-ok"}`;
+
+    const mode = LIGHT_MODES.includes(c.lightsMode) ? c.lightsMode : "OFF";
+    c.lightsMode = mode;
+    lightsBtn.textContent = LIGHT_LABELS[mode];
+    lightsBtn.className = `warn-pill ${
+      mode === "HIGH" ? "warn-high" : (mode === "LOW" || mode === "PARK") ? "warn-light" : "warn-ok"
+    }`;
+
+    stage.classList.remove("lights-park", "lights-low", "lights-high", "door-alert");
+    if (mode === "PARK") stage.classList.add("lights-park");
+    if (mode === "LOW") stage.classList.add("lights-low");
+    if (mode === "HIGH") stage.classList.add("lights-high");
+    if (isDoorOpen || !c.seatbelt) stage.classList.add("door-alert");
+
+    const speedVal = Math.max(0, Math.min(300, Number(c.speedKmh) || 0));
+    const rpmVal = Math.max(0, Math.min(7000, Number(c.rpm) || 0));
+    document.getElementById("speedVal").textContent = String(Math.round(speedVal));
+    document.getElementById("rpmVal").textContent = String(Math.round(rpmVal));
+    document.getElementById("rpmBar").style.width = `${Math.min(100, Math.max(4, (rpmVal / 5000) * 100))}%`;
+  }
+
+  window.onCarStatusUpdate = function(payload) {
+    let data = payload;
+    if (typeof payload === "string") {
+      try { data = JSON.parse(payload); } catch (_) { return; }
+    }
+    if (!data || typeof data !== "object") return;
+
+    if (typeof data.doorsOpen === "boolean") state.car.doorsOpen = data.doorsOpen;
+    if (data.doors && typeof data.doors === "object") {
+      state.car.doors = { ...state.car.doors, ...data.doors };
+      state.car.doorsOpen = Object.values(state.car.doors).some(Boolean);
+    }
+    if (typeof data.seatbelt === "boolean") state.car.seatbelt = data.seatbelt;
+    if (typeof data.handbrake === "boolean") state.car.handbrake = data.handbrake;
+    if (typeof data.lightsMode === "string") {
+      const m = data.lightsMode.trim().toUpperCase();
+      if (LIGHT_MODES.includes(m)) state.car.lightsMode = m;
+    } else if (typeof data.lightsOn === "boolean") {
+      state.car.lightsMode = data.lightsOn ? "LOW" : "OFF";
+    }
+    if (typeof data.speedKmh === "number" || typeof data.speed === "number") {
+      state.car.speedKmh = Number(data.speedKmh ?? data.speed);
+    }
+    if (typeof data.rpm === "number") {
+      state.car.rpm = Number(data.rpm);
+    }
+    renderCarStatus();
+  };
+
+  window.updateCarTelemetry = window.onCarStatusUpdate;
 
   function updateClock() {
     const now = new Date();
@@ -718,31 +882,17 @@
     document.getElementById("clockDate").textContent = `${now.getDate()} ${months[now.getMonth()]}`;
   }
 
-  function apply3dTransform() {
-    const box = document.getElementById("car3dBox");
-    const btn = document.getElementById("btnAutoSpin");
-    if (state.autoSpin) {
-      box.classList.remove("paused");
-      box.classList.add("auto-spin");
-      box.style.transform = "";
-      btn.classList.add("active");
-    } else {
-      box.classList.remove("auto-spin");
-      box.classList.add("paused");
-      box.style.transform = `rotateY(${state.angleY}deg) rotateX(4deg)`;
-      btn.classList.remove("active");
-    }
-  }
-
   function stepAngle(delta) {
     state.autoSpin = false;
+    syncMediaAnd3d();
     state.angleY += delta;
-    apply3dTransform();
+    boxEl.style.transform = `rotateY(${state.angleY}deg) rotateX(0deg) scale(1)`;
   }
 
   function toggleAutoSpin() {
     state.autoSpin = !state.autoSpin;
-    apply3dTransform();
+    state.angleY = 0;
+    syncMediaAnd3d();
   }
 
   function renderTrack() {
@@ -915,6 +1065,30 @@
     } catch (_) {}
   }
 
+  document.getElementById("doorSummaryBadge").addEventListener("click", () => {
+    state.car.doorsOpen = !state.car.doorsOpen;
+    if (!state.car.doorsOpen) {
+      state.car.doors = { fl: false, fr: false, rl: false, rr: false, trunk: false };
+    }
+    renderCarStatus();
+  });
+
+  document.getElementById("beltBadge").addEventListener("click", () => {
+    state.car.seatbelt = !state.car.seatbelt;
+    renderCarStatus();
+  });
+
+  document.getElementById("brakeBadge").addEventListener("click", () => {
+    state.car.handbrake = !state.car.handbrake;
+    renderCarStatus();
+  });
+
+  document.getElementById("lightsBadge").addEventListener("click", () => {
+    const idx = LIGHT_MODES.indexOf(state.car.lightsMode);
+    state.car.lightsMode = LIGHT_MODES[(idx + 1) % LIGHT_MODES.length];
+    renderCarStatus();
+  });
+
   document.getElementById("btnTurnLeft").addEventListener("click", () => stepAngle(-25));
   document.getElementById("btnTurnRight").addEventListener("click", () => stepAngle(25));
   document.getElementById("btnAutoSpin").addEventListener("click", toggleAutoSpin);
@@ -951,8 +1125,9 @@
 
   updateClock();
   setInterval(updateClock, 15000);
-  apply3dTransform();
+  syncMediaAnd3d();
   renderTrack();
+  renderCarStatus();
 </script>
 </body>
 </html>
