@@ -630,7 +630,7 @@
     font-size: 17px;
   }
 
-  /* FOTOĞRAFTAKİ BİREBİR GERİ GÖRÜŞ & PDC EKRANI */
+  /* ATILAN GÖRSELİN BİREBİR AYNISI */
   .reverse-overlay {
     position: fixed;
     inset: 0;
@@ -656,14 +656,14 @@
 
   .no-signal-text {
     position: absolute;
-    top: 47%;
+    top: 47.5%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 2;
+    z-index: 4;
     color: #ffffff;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.4px;
     pointer-events: none;
   }
 
@@ -672,15 +672,15 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 3;
+    z-index: 2;
     pointer-events: none;
   }
 
   .left-cam-controls {
     position: absolute;
-    left: 10px;
-    top: 10px;
-    bottom: 10px;
+    left: 16px;
+    top: 14px;
+    bottom: 14px;
     z-index: 5;
     display: flex;
     flex-direction: column;
@@ -690,11 +690,11 @@
 
   .cam-top-icon {
     width: 30px;
-    height: 24px;
+    height: 22px;
     border-radius: 4px;
     border: 1.5px solid #cbd5e1;
-    background: rgba(15, 23, 42, 0.75);
-    color: #e2e8f0;
+    background: #000000;
+    color: #93c5fd;
     font-size: 11px;
     display: flex;
     align-items: center;
@@ -706,15 +706,15 @@
   .left-mid-cluster {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 12px;
   }
 
   .red-dpad {
-    width: 58px;
-    height: 58px;
+    width: 66px;
+    height: 66px;
     border-radius: 50%;
-    background: radial-gradient(circle, #7f1d1d 22%, #dc2626 68%, #450a0a 100%);
-    border: 1.5px solid #f87171;
+    background: radial-gradient(circle at 50% 50%, #7f1d1d 18%, #dc2626 68%, #450a0a 100%);
+    border: 1px solid #991b1b;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -734,14 +734,14 @@
 
   .side-mode-strip {
     width: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    background: rgba(20, 20, 28, 0.65);
+    border: 1px solid #cbd5e1;
+    background: #000000;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     padding: 4px 2px;
-    gap: 4px;
+    gap: 6px;
     pointer-events: auto;
   }
 
@@ -754,7 +754,6 @@
     font-weight: 800;
     padding: 2px 0;
     cursor: pointer;
-    border-radius: 2px;
   }
 
   .side-strip-btn.active-red {
@@ -763,22 +762,26 @@
   }
 
   .left-blue-persp {
-    width: 68px;
-    height: 62px;
+    width: 72px;
+    height: 64px;
   }
 
   .reverse-close-btn {
     position: absolute;
-    top: 10px;
-    right: 12px;
+    top: 14px;
+    right: 16px;
     z-index: 6;
-    background: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    width: 28px;
+    height: 22px;
+    background: #000000;
+    border: 1.5px solid #94a3b8;
+    border-radius: 4px;
     color: #ffffff;
-    border-radius: 6px;
-    padding: 3px 8px;
     font-size: 11px;
     font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
   }
 
@@ -973,7 +976,7 @@
   </section>
 </div>
 
-<!-- FOTOĞRAFTAKİ BİREBİR EKRAN -->
+<!-- ATILAN GÖRSELİN BİREBİR AYNISI -->
 <div class="reverse-overlay" id="reverseOverlay">
   <video class="reverse-video" id="reverseCamVideo" autoplay playsinline muted></video>
   <div class="no-signal-text" id="noSignalLabel">No Signal</div>
@@ -997,49 +1000,52 @@
     </div>
 
     <svg class="left-blue-persp" viewBox="0 0 80 72">
-      <line x1="6" y1="68" x2="72" y2="8" stroke="#93c5fd" stroke-width="1.3" />
-      <line x1="18" y1="68" x2="74" y2="18" stroke="#93c5fd" stroke-width="1.3" />
-      <line x1="30" y1="68" x2="75" y2="28" stroke="#93c5fd" stroke-width="1.3" />
-      <line x1="42" y1="68" x2="76" y2="38" stroke="#93c5fd" stroke-width="1.3" />
-      <line x1="54" y1="68" x2="76" y2="48" stroke="#93c5fd" stroke-width="1.3" />
-      <line x1="66" y1="68" x2="76" y2="58" stroke="#93c5fd" stroke-width="1.3" />
+      <line x1="4" y1="68" x2="72" y2="8" stroke="#93c5fd" stroke-width="1.3" />
+      <line x1="16" y1="68" x2="74" y2="18" stroke="#93c5fd" stroke-width="1.3" />
+      <line x1="28" y1="68" x2="75" y2="28" stroke="#93c5fd" stroke-width="1.3" />
+      <line x1="40" y1="68" x2="76" y2="38" stroke="#93c5fd" stroke-width="1.3" />
+      <line x1="52" y1="68" x2="76" y2="48" stroke="#93c5fd" stroke-width="1.3" />
+      <line x1="64" y1="68" x2="76" y2="58" stroke="#93c5fd" stroke-width="1.3" />
     </svg>
   </div>
 
   <button class="reverse-close-btn" id="btnCloseReverse" type="button">✕</button>
 
-  <svg class="reverse-svg" id="reverseSvg" viewBox="0 0 1000 450" preserveAspectRatio="none">
-    <!-- Doldurmalı arka/ön mesafe alanları (yaklaştıkça dolar) -->
-    <polygon id="rearFillZone" points="" fill="none" opacity="0.58" />
-    <polygon id="frontFillZone" points="" fill="none" opacity="0.58" />
+  <svg class="reverse-svg" id="reverseSvg" viewBox="0 0 1200 500" preserveAspectRatio="none">
+    <!-- Doldurmalı dilimler (üst yeşil, orta koyu/siyah, alt sarı-kahverengi dolgu) -->
+    <polygon id="bandTopGreen" points="" fill="#15803d" opacity="0.72" />
+    <polygon id="bandUpperMid" points="" fill="#000000" opacity="0.92" />
+    <polygon id="bandLowerMid" points="" fill="#854d0e" opacity="0.78" />
+    <polygon id="bandBottomZone" points="" fill="#854d0e" opacity="0.78" />
 
-    <!-- Ana yeşil perspektif geri görüş ızgarası -->
-    <path id="camGridLeft" d="" fill="none" stroke="#22ff00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-    <path id="camGridRight" d="" fill="none" stroke="#22ff00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-    <line id="camGridCenter" x1="500" y1="150" x2="500" y2="410" stroke="#22ff00" stroke-width="7" stroke-linecap="round" />
-    <path id="camGridH1" d="" fill="none" stroke="#22ff00" stroke-width="6" stroke-linecap="round" />
-    <path id="camGridH2" d="" fill="none" stroke="#22ff00" stroke-width="6" stroke-linecap="round" />
-    <path id="camGridH3" d="" fill="none" stroke="#22ff00" stroke-width="6" stroke-linecap="round" />
-    <path id="camGridH4" d="" fill="none" stroke="#22ff00" stroke-width="6" stroke-linecap="round" />
-  </svg>
+    <!-- Parlak yeşil perspektif ızgara çizgileri -->
+    <path id="gridLeftEdge" d="" fill="none" stroke="#22ff00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="gridRightEdge" d="" fill="none" stroke="#22ff00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="gridCenterLine" d="" fill="none" stroke="#22ff00" stroke-width="7" stroke-linecap="round" />
+    <line id="gridH1" x1="0" y1="0" x2="0" y2="0" stroke="#22ff00" stroke-width="6" />
+    <line id="gridH2" x1="0" y1="0" x2="0" y2="0" stroke="#22ff00" stroke-width="6" />
+    <line id="gridH3" x1="0" y1="0" x2="0" y2="0" stroke="#22ff00" stroke-width="6" />
+    <line id="gridH4" x1="0" y1="0" x2="0" y2="0" stroke="#22ff00" stroke-width="6" />
+    <line id="gridH5" x1="0" y1="0" x2="0" y2="0" stroke="#22ff00" stroke-width="6" />
 
-  <!-- SAĞ ÜSTTEN ARAÇ SİLÜETİ + ÖN / ARKA KAVİSLİ PDC DOLGU YAYLARI -->
-  <svg style="position:absolute; right:26px; top:22px; width:130px; height:390px; z-index:4; pointer-events:none;" viewBox="0 0 140 420">
-    <!-- Ön kavisli dolgu katmanları (dıştan içe dolar) -->
-    <path id="frontOuterBand" d="M 18 76 Q 70 42 122 76 L 114 92 Q 70 64 26 92 Z" fill="rgba(148,163,184,0.14)" stroke="#e2e8f0" stroke-width="2" />
-    <path id="frontInnerBand" d="M 28 96 Q 70 70 112 96 L 105 110 Q 70 88 35 110 Z" fill="rgba(148,163,184,0.14)" stroke="#e2e8f0" stroke-width="2" />
+    <!-- SAĞ ÜSTTEN İNCE ARAÇ SİLÜETİ + ÖN / ARKA KAVİSLİ PDC DOLGU YAYLARI -->
+    <!-- Ön dış yay (yeşil dolgu) -->
+    <path id="pdcFrontOuterFill" d="M 1018 118 Q 1068 84 1118 118 L 1111 132 Q 1068 104 1025 132 Z" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
+    <!-- Ön iç yay (koyu dolgu) -->
+    <path id="pdcFrontInnerFill" d="M 1027 136 Q 1068 110 1109 136 L 1104 148 Q 1068 126 1032 148 Z" fill="#111827" stroke="#e2e8f0" stroke-width="1.8" />
 
-    <!-- Üstten araç silueti -->
-    <rect x="44" y="122" width="52" height="176" rx="18" fill="#1e293b" stroke="#f1f5f9" stroke-width="2.5" />
-    <path d="M 50 146 Q 70 138 90 146 L 86 174 Q 70 168 54 174 Z" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
-    <rect x="52" y="178" width="36" height="76" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.3" />
-    <path d="M 52 258 L 88 258 L 91 284 Q 70 290 49 284 Z" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
-    <rect x="38" y="150" width="6" height="12" rx="2" fill="#cbd5e1" />
-    <rect x="96" y="150" width="6" height="12" rx="2" fill="#cbd5e1" />
+    <!-- İnce dikey araç gövdesi -->
+    <rect x="1047" y="154" width="42" height="196" rx="16" fill="#334155" stroke="#cbd5e1" stroke-width="2" />
+    <path d="M 1052 178 Q 1068 170 1084 178 L 1081 206 Q 1068 200 1055 206 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3" />
+    <rect x="1054" y="210" width="28" height="86" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+    <path d="M 1054 300 L 1082 300 L 1084 328 Q 1068 334 1052 328 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3" />
+    <rect x="1042" y="182" width="5" height="11" rx="1.5" fill="#94a3b8" />
+    <rect x="1089" y="182" width="5" height="11" rx="1.5" fill="#94a3b8" />
 
-    <!-- Arka kavisli dolgu katmanları (dıştan içe dolar) -->
-    <path id="rearInnerBand" d="M 35 310 Q 70 332 105 310 L 112 324 Q 70 350 28 324 Z" fill="rgba(148,163,184,0.14)" stroke="#e2e8f0" stroke-width="2" />
-    <path id="rearOuterBand" d="M 26 328 Q 70 356 114 328 L 122 344 Q 70 378 18 344 Z" fill="rgba(148,163,184,0.14)" stroke="#e2e8f0" stroke-width="2" />
+    <!-- Arka iç yay -->
+    <path id="pdcRearInnerFill" d="M 1032 356 Q 1068 378 1104 356 L 1109 368 Q 1068 394 1027 368 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.8" />
+    <!-- Arka dış yay (sarı dolgu) -->
+    <path id="pdcRearOuterFill" d="M 1025 372 Q 1068 400 1111 372 L 1118 386 Q 1068 420 1018 386 Z" fill="#eab308" stroke="#ffffff" stroke-width="2" />
   </svg>
 </div>
 
@@ -1127,85 +1133,85 @@
   const noSignalLabel = document.getElementById("noSignalLabel");
   const usbTrackListEl = document.getElementById("usbTrackList");
 
+  function xAtY(xBot, xTop, yBot, yTop, y) {
+    if (yBot === yTop) return xTop;
+    const t = (yBot - y) / (yBot - yTop);
+    return xBot + (xTop - xBot) * t;
+  }
+
   function renderReversingGuidelines() {
     const rawAngle = Number(state.car.steeringAngle);
     const angle = Number.isFinite(rawAngle) ? Math.max(-45, Math.min(45, rawAngle)) : 0;
     state.car.steeringAngle = angle;
 
-    const curve = (angle / 45) * 240;
+    const shiftTop = (angle / 45) * 190;
+    const shiftMid = (angle / 45) * 95;
 
-    const topY = 152;
-    const botY = 410;
-    const topLeftX = 412;
-    const topRightX = 588;
-    const botLeftX = 225;
-    const botRightX = 775;
+    const yBottom = 432;
+    const yTop = 166;
+    const xBotLeft = 290;
+    const xBotRight = 890;
+    const xTopLeft = 485 + shiftTop;
+    const xTopRight = 695 + shiftTop;
 
-    const ctrlLeftX = (topLeftX + botLeftX) / 2 + curve * 0.65;
-    const ctrlLeftY = (topY + botY) / 2;
+    const xMidLeft = (xBotLeft + xTopLeft) / 2 + shiftMid;
+    const xMidRight = (xBotRight + xTopRight) / 2 + shiftMid;
 
-    const ctrlRightX = (topRightX + botRightX) / 2 + curve * 0.65;
-    const ctrlRightY = (topY + botY) / 2;
+    const leftD = `M ${xBotLeft} ${yBottom} Q ${xMidLeft} ${(yBottom + yTop) / 2} ${xTopLeft} ${yTop}`;
+    const rightD = `M ${xBotRight} ${yBottom} Q ${xMidRight} ${(yBottom + yTop) / 2} ${xTopRight} ${yTop}`;
+    const centerD = `M ${(xBotLeft + xBotRight) / 2} ${yBottom} Q ${(xMidLeft + xMidRight) / 2} ${(yBottom + yTop) / 2} ${(xTopLeft + xTopRight) / 2} ${yTop}`;
 
-    const endTopLeftX = topLeftX + curve;
-    const endTopRightX = topRightX + curve;
+    document.getElementById("gridLeftEdge").setAttribute("d", leftD);
+    document.getElementById("gridRightEdge").setAttribute("d", rightD);
+    document.getElementById("gridCenterLine").setAttribute("d", centerD);
 
-    document.getElementById("camGridLeft").setAttribute(
-      "d",
-      `M ${botLeftX} ${botY} Q ${ctrlLeftX} ${ctrlLeftY} ${endTopLeftX} ${topY}`
-    );
-    document.getElementById("camGridRight").setAttribute(
-      "d",
-      `M ${botRightX} ${botY} Q ${ctrlRightX} ${ctrlRightY} ${endTopRightX} ${topY}`
-    );
-
-    const midTopX = 500 + curve;
-    const midCtrlX = 500 + curve * 0.65;
-    document.getElementById("camGridCenter").setAttribute(
-      "d",
-      `M 500 ${botY} Q ${midCtrlX} ${(topY + botY) / 2} ${midTopX} ${topY}`
-    );
-
-    const levels = [0.22, 0.45, 0.68, 0.88];
-    levels.forEach((t, i) => {
-      const inv = 1 - t;
-      const lx = inv * inv * botLeftX + 2 * inv * t * ctrlLeftX + t * t * endTopLeftX;
-      const rx = inv * inv * botRightX + 2 * inv * t * ctrlRightX + t * t * endTopRightX;
-      const y = inv * inv * botY + 2 * inv * t * ctrlLeftY + t * t * topY;
-      const midX = (lx + rx) / 2;
-      document.getElementById(`camGridH${i + 1}`).setAttribute(
-        "d",
-        `M ${lx.toFixed(1)} ${y.toFixed(1)} Q ${midX.toFixed(1)} ${(y + 8).toFixed(1)} ${rx.toFixed(1)} ${y.toFixed(1)}`
-      );
+    const rowYs = [166, 204, 244, 290, 352, 432];
+    const rowXs = rowYs.map((y, idx) => {
+      const ratio = idx / (rowYs.length - 1);
+      const lx = xTopLeft * (1 - ratio) + xBotLeft * ratio + Math.sin(ratio * Math.PI) * shiftMid * 0.45;
+      const rx = xTopRight * (1 - ratio) + xBotRight * ratio + Math.sin(ratio * Math.PI) * shiftMid * 0.45;
+      return { y, lx, rx };
     });
+
+    for (let i = 1; i <= 5; i++) {
+      const hEl = document.getElementById(`gridH${i}`);
+      if (hEl && rowXs[i]) {
+        hEl.setAttribute("x1", rowXs[i].lx.toFixed(1));
+        hEl.setAttribute("y1", rowXs[i].y);
+        hEl.setAttribute("x2", rowXs[i].rx.toFixed(1));
+        hEl.setAttribute("y2", rowXs[i].y);
+      }
+    }
 
     const p = state.car.pdc || {};
     const frontMin = Math.min(Number(p.fl ?? 120), Number(p.fc ?? 140), Number(p.fr ?? 125));
     const rearMin = Math.min(Number(p.rl ?? 95), Number(p.rc ?? 68), Number(p.rr ?? 110));
 
-    const rearFillRatio = Math.max(0.15, Math.min(1, (200 - rearMin) / 200));
-    const rearTopT = 0.15 + rearFillRatio * 0.75;
-    const invR = 1 - rearTopT;
-    const rlX = invR * invR * botLeftX + 2 * invR * rearTopT * ctrlLeftX + rearTopT * rearTopT * endTopLeftX;
-    const rrX = invR * invR * botRightX + 2 * invR * rearTopT * ctrlRightX + rearTopT * rearTopT * endTopRightX;
-    const ry = invR * invR * botY + 2 * invR * rearTopT * ctrlLeftY + rearTopT * rearTopT * topY;
+    // Üst yeşil dilim (0..1)
+    const r0 = rowXs[0], r1 = rowXs[1];
+    const topGreenPts = `${r0.lx.toFixed(1)},${r0.y} ${r0.rx.toFixed(1)},${r0.y} ${r1.rx.toFixed(1)},${r1.y} ${r1.lx.toFixed(1)},${r1.y}`;
+    const topGreenEl = document.getElementById("bandTopGreen");
+    topGreenEl.setAttribute("points", topGreenPts);
+    topGreenEl.setAttribute("fill", frontMin <= 35 ? "#dc2626" : (frontMin <= 75 ? "#eab308" : "#15803d"));
 
-    const rearFillEl = document.getElementById("rearFillZone");
-    rearFillEl.setAttribute("points", `${botLeftX},${botY} ${botRightX},${botY} ${rrX.toFixed(1)},${ry.toFixed(1)} ${rlX.toFixed(1)},${ry.toFixed(1)}`);
-    rearFillEl.setAttribute("fill", rearMin <= 35 ? "#ef4444" : (rearMin <= 75 ? "#eab308" : "#22ff00"));
+    // İkinci dilim (No Signal hizası)
+    const r2 = rowXs[2];
+    const upperMidPts = `${r1.lx.toFixed(1)},${r1.y} ${r1.rx.toFixed(1)},${r1.y} ${r2.rx.toFixed(1)},${r2.y} ${r2.lx.toFixed(1)},${r2.y}`;
+    document.getElementById("bandUpperMid").setAttribute("points", upperMidPts);
 
-    const frontFillRatio = Math.max(0.15, Math.min(1, (200 - frontMin) / 200));
-    const fy = topY + (1 - frontFillRatio) * 85;
-    const frontFillEl = document.getElementById("frontFillZone");
-    frontFillEl.setAttribute("points", `${endTopLeftX.toFixed(1)},${topY} ${endTopRightX.toFixed(1)},${topY} ${(endTopRightX + 24).toFixed(1)},${fy.toFixed(1)} ${(endTopLeftX - 24).toFixed(1)},${fy.toFixed(1)}`);
-    frontFillEl.setAttribute("fill", frontMin <= 35 ? "#ef4444" : (frontMin <= 75 ? "#eab308" : "#22ff00"));
-  }
+    // Alt dilimler (yaklaştıkça dolgu rengi değişir)
+    const r3 = rowXs[3], r4 = rowXs[4], r5 = rowXs[5];
+    const lowerColor = rearMin <= 35 ? "#dc2626" : (rearMin <= 75 ? "#ca8a04" : "#854d0e");
 
-  function colorForDist(cmVal) {
-    if (cmVal <= 35) return "#ef4444";
-    if (cmVal <= 75) return "#eab308";
-    if (cmVal <= 150) return "#22c55e";
-    return "rgba(148,163,184,0.14)";
+    const lowerMidPts = `${r2.lx.toFixed(1)},${r2.y} ${r2.rx.toFixed(1)},${r2.y} ${r3.rx.toFixed(1)},${r3.y} ${r3.lx.toFixed(1)},${r3.y}`;
+    const lowerMidEl = document.getElementById("bandLowerMid");
+    lowerMidEl.setAttribute("points", lowerMidPts);
+    lowerMidEl.setAttribute("fill", lowerColor);
+
+    const bottomZonePts = `${r3.lx.toFixed(1)},${r3.y} ${r3.rx.toFixed(1)},${r3.y} ${r5.rx.toFixed(1)},${r5.y} ${r5.lx.toFixed(1)},${r5.y}`;
+    const bottomZoneEl = document.getElementById("bandBottomZone");
+    bottomZoneEl.setAttribute("points", bottomZonePts);
+    bottomZoneEl.setAttribute("fill", lowerColor);
   }
 
   function renderPdc() {
@@ -1213,11 +1219,31 @@
     const frontMin = Math.min(Number(p.fl ?? 120), Number(p.fc ?? 140), Number(p.fr ?? 125));
     const rearMin = Math.min(Number(p.rl ?? 95), Number(p.rc ?? 68), Number(p.rr ?? 110));
 
-    document.getElementById("frontOuterBand").setAttribute("fill", frontMin <= 160 ? colorForDist(frontMin) : "rgba(148,163,184,0.14)");
-    document.getElementById("frontInnerBand").setAttribute("fill", frontMin <= 90 ? colorForDist(frontMin) : "rgba(148,163,184,0.14)");
+    const fOuter = document.getElementById("pdcFrontOuterFill");
+    const fInner = document.getElementById("pdcFrontInnerFill");
+    if (frontMin <= 35) {
+      fOuter.setAttribute("fill", "#dc2626");
+      fInner.setAttribute("fill", "#ef4444");
+    } else if (frontMin <= 80) {
+      fOuter.setAttribute("fill", "#eab308");
+      fInner.setAttribute("fill", "#ca8a04");
+    } else {
+      fOuter.setAttribute("fill", "#16a34a");
+      fInner.setAttribute("fill", "#111827");
+    }
 
-    document.getElementById("rearOuterBand").setAttribute("fill", rearMin <= 160 ? colorForDist(rearMin) : "rgba(148,163,184,0.14)");
-    document.getElementById("rearInnerBand").setAttribute("fill", rearMin <= 90 ? colorForDist(rearMin) : "rgba(148,163,184,0.14)");
+    const rOuter = document.getElementById("pdcRearOuterFill");
+    const rInner = document.getElementById("pdcRearInnerFill");
+    if (rearMin <= 35) {
+      rOuter.setAttribute("fill", "#dc2626");
+      rInner.setAttribute("fill", "#ef4444");
+    } else if (rearMin <= 85) {
+      rOuter.setAttribute("fill", "#eab308");
+      rInner.setAttribute("fill", "#ca8a04");
+    } else {
+      rOuter.setAttribute("fill", "#22c55e");
+      rInner.setAttribute("fill", "#1e293b");
+    }
   }
 
   window.onSteeringAngleUpdate = function(angleDeg) {
